@@ -21,7 +21,7 @@
   function pick(a) { return a[Math.floor(rnd() * a.length)]; }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function look(seed) {
-    var h = function (n) { return S.hash(seed, n); }, style = Z.opt ? Z.opt("charStyle", "classic") : "classic",
+    var h = function (n) { return S.hash(seed, n); }, style = Z.charStyle !== undefined ? Z.charStyle : "classic",
         hair = (function () { var list = style === "varied" ? HAIRS.concat(["cornrows", "twists", "braidshort", "ponytail", "bun"]) : HAIRS; return list[Math.floor(h(1) * list.length)]; })(),
         top = (function () { var list = style === "varied" ? TOPS.concat(["#6b7280", "#111827", "#374151", "#fbbf24"]) : TOPS; return list[Math.floor(h(4) * list.length)]; })(),
         pants = (function () { var list = style === "varied" ? PANTS.concat(["#dc2626", "#2563eb", "#84cc16", "#ef4444"]) : PANTS; return list[Math.floor(h(5) * list.length)]; })(),
