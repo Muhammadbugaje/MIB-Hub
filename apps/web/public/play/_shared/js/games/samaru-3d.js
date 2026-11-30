@@ -161,14 +161,51 @@
       var wc = (town ? TOWN : WALLS)[Math.floor(S.hash(b.i, 11) * (town ? TOWN : WALLS).length)], rc = town || area < 260 ? ROOFS[Math.floor(S.hash(b.i, 29) * ROOFS.length)] : FLAT[Math.floor(S.hash(b.i, 29) * FLAT.length)], tall = h > 6;
       if (b.n === "Senate Building") { wc = 0xec8a3a; rc = 0xd9762c; } else if (/Mosque|Masjid/.test(b.n)) { wc = 0xf3f0e6; rc = 0x3f8f6a; } else if (b.n === "BlueRoof") rc = 0x2f6fb8; else if (/Chapel/.test(b.n)) { wc = 0xf2ead8; rc = 0x7a3f2a; }
       var gable = n === 4 && h < 7.5 && (town || area < 260); if (b.st) { wc = b.st[0]; rc = b.st[1]; gable = n === 4 && b.st[2] === 1; }
-      c.setHex(wc); var run = 0;
+      c.setHex(wc); var run = 0, off = 0.025, over = 0.55;
+      var bx0 = 0, by0 = 0; for (var wk = 0; wk < p.length; wk += 2) { bx0 += p[wk]; by0 += p[wk + 1]; } bx0 /= n; by0 /= n;
+      var doorE = -1, doorLen = 0; for (var wk = 0, wj = p.length - 2; wk < p.length; wj = wk, wk += 2) { var dl = Math.hypot(p[wk] - p[wj], p[wk + 1] - p[wj + 1]); if (dl > doorLen && dl >= 2.6) { doorLen = dl; doorE = wk / 2; } }
+      var winCol = ((wc >> 1) & 0x7f7f7f), doorCol = ((wc >> 2) & 0x3f3f3f) | 0x18140c;
+      var rows = tall ? Math.max(1, Math.floor(h / 4.5)) : 1, wh = 1.6, rowGap = 1.0, hasDoor = doorE >= 0 && h > 2.4;
+      function face(xa, za, xb, zb, yb, yt, nx, nz, col) { c.setHex(col);
+        v(xa + nx * off, yb, za + nz * off, 0, 0); v(xb + nx * off, yb, zb + nz * off, 0, 0); v(xb + nx * off, yt, zb + nz * off, 0, 0);
+        v(xa + nx * off, yb, za + nz * off, 0, 0); v(xb + nx * off, yt, zb + nz * off, 0, 0); v(xa + nx * off, yt, za + nz * off, 0, 0);
+      }
+      function overPt(pt) { var dn = Math.hypot(pt[0] - bx0, pt[1] - by0); return dn ? [pt[0] + (pt[0] - bx0) / dn * over, pt[1] + (pt[1] - by0) / dn * over] : pt; }
       for (k = 0, j = p.length - 2; k < p.length; j = k, k += 2) { var ax = p[j], ay = p[j + 1], bx = p[k], by = p[k + 1], len = Math.hypot(bx - ax, by - ay), u0 = run / 4, u1 = (run + len) / 4, v1 = tall || len > 7 ? Math.max(1, Math.round(h / 3.4)) : 0; run += len; if (!v1) { u0 = u1 = 0; }
-        v(ax, 0, ay, u0, 0); v(bx, 0, by, u1, 0); v(bx, h, by, u1, v1); v(ax, 0, ay, u0, 0); v(bx, h, by, u1, v1); v(ax, h, ay, u0, v1); }
+        v(ax, 0, ay, u0, 0); v(bx, 0, by, u1, 0); v(bx, h, by, u1, v1); v(ax, 0, ay, u0, 0); v(bx, h, by, u1, v1); v(ax, h, ay, u0, v1);
+        var ei = j / 2, dn = Math.hypot((ax + bx) / 2 - bx0, (ay + by) / 2 - by0), nx = dn ? ((ax + bx) / 2 - bx0) / dn : 0, nz = dn ? ((ay + by) / 2 - by0) / dn : 0;
+        var dx = (bx - ax) / len, dz = (by - ay) / len;
+        // windows: one or more rows of darker recessed frames on this facade (tall buildings get several rows)
+        for (var ri = 0; ri < rows; ri++) { if (ei === doorE && ri === 0 && hasDoor) continue; var yb = ri * (wh + rowGap), yt = Math.min(yb + wh, h - 0.25); if (yt <= yb) break;
+          var nw = Math.max(1, Math.floor(len / 3.0)); for (var wi = 0; wi < nw; wi++) { var t0 = wi / nw + 0.35 / len, t1 = Math.min(t0 + 1.5 / len, 1); if (t1 <= t0) continue;
+            face(ax + dx * t0 * len, ay + dz * t0 * len, ax + dx * t1 * len, ay + dz * t1 * len, yb, yt, nx, nz, winCol);
+          } }
+        // door on the front (longest) edge: taller than wide, different colour
+        if (ei === doorE && hasDoor) { var dw = 1.0, dh = Math.min(2.2, h - 0.3), t0 = 0.5 - dw / (2 * len), t1 = 0.5 + dw / (2 * len);
+          face(ax + dx * t0 * len, ay + dz * t0 * len, ax + dx * t1 * len, ay + dz * t1 * len, 0, dh, nx, nz, doorCol);
+        }
+        // balcony on town buildings, upper floor above the front door
+        if (town && tall && ei === doorE && rows > 1) { var byb = wh + rowGap, bw = 1.6, bd = 0.55, t0 = 0.5 - bw / (2 * len), t1 = t0 + bw / len;
+          face(ax + dx * t0 * len + nx * bd, ay + dz * t0 * len + nz * bd, ax + dx * t1 * len + nx * bd, ay + dz * t1 * len + nz * bd, byb, byb + 0.9, nx, nz, winCol);
+          face(ax + dx * t0 * len + nx * bd, ay + dz * t0 * len + nz * bd, ax + dx * t1 * len + nx * bd, ay + dz * t1 * len + nz * bd, byb, byb + 0.14, nx, nz, winCol);
+        }
+        c.setHex(wc);
+      }
       c.setHex(rc);
       if (gable) { // pitched zinc roof; other blocks get a flat roof behind a parapet
         var l0 = Math.hypot(p[2] - p[0], p[3] - p[1]), l1 = Math.hypot(p[4] - p[2], p[5] - p[3]), o = l0 > l1 ? 2 : 0, q = function (m) { var a = ((m * 2 + o) % 8); return [p[a], p[a + 1]]; }, A = q(0), B = q(1), C = q(2), E = q(3), rh = h + Math.min(3.4, Math.min(l0, l1) * .34), m1 = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], m2 = [(C[0] + E[0]) / 2, (C[1] + E[1]) / 2];
+        A = overPt(A); B = overPt(B); C = overPt(C); E = overPt(E); m1 = overPt(m1); m2 = overPt(m2); // roof overhangs the walls
         [[B, C, m2], [B, m2, m1], [E, A, m1], [E, m1, m2]].forEach(function (t) { t.forEach(function (pt) { v(pt[0], pt === m1 || pt === m2 ? rh : h, pt[1], 0, 0); }); });
         c.setHex(wc); v(A[0], h, A[1], 0, 0); v(B[0], h, B[1], 0, 0); v(m1[0], rh, m1[1], 0, 0); v(C[0], h, C[1], 0, 0); v(E[0], h, E[1], 0, 0); v(m2[0], rh, m2[1], 0, 0);
+        // chimney on a small share of buildings
+        if (S.hash(b.i, 77) < 0.22) { var chx = bx0, chz = by0, chh = (gable ? rh : h) + 0.8, cw = 0.9, cd = 0.9, ccol = ((rc >> 1) & 0x7f7f7f);
+          var cx0 = chx - cw / 2, cx1 = chx + cw / 2, cz0 = chz - cd / 2, cz1 = chz + cd / 2, cy0 = gable ? rh : h, cy1 = chh;
+          c.setHex(ccol);
+          [ [cx0, cz0, cx1, cz0], [cx1, cz0, cx1, cz1], [cx1, cz1, cx0, cz1], [cx0, cz1, cx0, cz0] ].forEach(function (sq) {
+            v(sq[0], cy0, sq[1], 0, 0); v(sq[2], cy0, sq[3], 0, 0); v(sq[2], cy1, sq[3], 0, 0); v(sq[0], cy0, sq[1], 0, 0); v(sq[2], cy1, sq[3], 0, 0); v(sq[0], cy1, sq[1], 0, 0);
+          });
+          v(cx0, cy1, cz0, 0, 0); v(cx1, cy1, cz0, 0, 0); v(cx1, cy1, cz1, 0, 0); v(cx0, cy1, cz0, 0, 0); v(cx1, cy1, cz1, 0, 0); v(cx0, cy1, cz1, 0, 0);
+        }
       } else { var pts = []; for (k = 0; k < p.length; k += 2) pts.push(new T.Vector2(p[k], p[k + 1])); if (T.ShapeUtils.isClockWise(pts)) pts.reverse(); T.ShapeUtils.triangulateShape(pts, []).forEach(function (t) { for (var e = 0; e < 3; e++) v(pts[t[e]].x, h, pts[t[e]].y, 0, 0); });
         if (!town && h > 4.4) { c.setHex(wc); for (k = 0, j = p.length - 2; k < p.length; j = k, k += 2) { var px0 = p[j], py0 = p[j + 1], px1 = p[k], py1 = p[k + 1]; v(px0, h, py0, 0, 0); v(px1, h, py1, 0, 0); v(px1, h + .7, py1, 0, 0); v(px0, h, py0, 0, 0); v(px1, h + .7, py1, 0, 0); v(px0, h + .7, py0, 0, 0); } } }
     });
@@ -184,13 +221,13 @@
     if (pos.length) { var rm = mesh(pos, col, uv, matRoad); rm.receiveShadow = true; grp.add(rm); }
     // trees: dense and varied, one instanced mesh per part. Kinds follow the reference photos: broad rain trees,
     // round neem, tall narrow masquerade trees, fan palms and red-flowering flamboyants; hedges line the main roads.
-    var TK = [{ t: .35, h: 6, r: 4.6, col: [0x3f7a2e, 0x4a8a34, 0x356b28], flat: .55 }, { t: .28, h: 5, r: 3, col: [0x3f7d3a, 0x4f8f3f, 0x5c9a3c], flat: .85 }, { t: .14, h: 9, r: 1.1, col: [0x2f6b2a, 0x387a30], cone: 1 }, { t: .2, h: 7, r: 2.2, col: [0x4c8b2e, 0x5a9a34], palm: 1 }, { t: .3, h: 5, r: 3.6, col: [0xd9442b, 0xe2552f, 0x6a9a3a], flat: .5 }];
+    var TK = [{ t: .35, h: 6, r: 4.6, col: [0x3f7a2e, 0x4a8a34, 0x356b28], flat: .55 }, { t: .28, h: 5, r: 3, col: [0x3f7d3a, 0x4f8f3f, 0x5c9a3c], flat: .85 }, { t: .14, h: 9, r: 1.1, col: [0x2f6b2a, 0x387a30], cone: 1 }, { t: .2, h: 7, r: 2.2, col: [0x4c8b2e, 0x5a9a34], palm: 1 }, { t: .3, h: 5, r: 3.6, col: [0xd9442b, 0xe2552f, 0x6a9a3a], flat: .5 }, { t: .45, h: 4.5, r: 5.5, col: [0x2f5d2e, 0x3c7a30], flat: .6, weep: 1 }, { t: .55, h: 3.5, r: 2.4, col: [0x4a6a2a, 0x5c8a36], flat: .5, baob: 1 }, { t: .18, h: 5, r: 2.6, col: [0x5a9a34, 0x6baa44], flat: .5, frangi: 1 }];
     var trees = [], rnd2 = S.rng((cx * 73856093) ^ (cy * 19349663)), x0c = cx * CH, y0c = cy * CH, dense = y0c < W.townY ? 1 : W.designed ? 2 : 3;
     for (var sx = 0; sx < CH; sx += 16) for (var sy2 = 0; sy2 < CH; sy2 += 16) for (var tt = 0; tt < dense; tt++) {
       if (rnd2() < .45) continue; var tx2 = x0c + sx + rnd2() * 16, ty2 = y0c + sy2 + rnd2() * 16, nr = S.nearRoad(W, tx2, ty2, 12);
       if ((nr && nr.d < nr.r.w / 2 + 2.2) || S.insideBuilding(W, tx2, ty2) || S.inWater(W, tx2, ty2)) continue;
       if (S.push(W, tx2, ty2, 2).hit) continue; var ar = W.designed ? S.areaAt(W, tx2, ty2) : null; if (ar && BARE[ar.k]) continue; if (W.designed && (ty2 < -1100 || Math.abs(tx2) > 790 || ty2 > 790)) continue;
-      var kr = rnd2(), kind = kr < .3 ? 0 : kr < .62 ? 1 : kr < .76 ? 2 : kr < .9 ? 3 : 4; trees.push({ x: tx2, y: ty2, k: kind, s: .75 + rnd2() * .6, c: rnd2(), a: rnd2() * 6.28 });
+      var kr = rnd2(), kind = kr < .14 ? 0 : kr < .32 ? 1 : kr < .46 ? 2 : kr < .6 ? 3 : kr < .74 ? 4 : kr < .84 ? 5 : kr < .94 ? 6 : 7; trees.push({ x: tx2, y: ty2, k: kind, s: .75 + rnd2() * .6, c: rnd2(), a: rnd2() * 6.28 });
     }
     data.p.forEach(function (q) { if (q.k === "tree") trees.push({ x: q.x, y: q.y, k: q.kind == null ? 0 : q.kind, s: (q.s || 1) * 1.05, c: S.hash(q.x | 0, q.y | 0), a: q.x }); else if (q.k === "palm") trees.push({ x: q.x, y: q.y, k: 3, s: 1.25, c: .3, a: q.y }); else { var pm = propMesh(q); if (pm) { pm.position.x += q.x; pm.position.z += q.y; pm.rotation.y = -q.a; grp.add(pm); } } });
     if (trees.length) {
@@ -200,8 +237,8 @@
       var canopy = new T.InstancedMesh(geo.canopy1 || (geo.canopy1 = new T.IcosahedronGeometry(1, 1)), geo.canopyMat, Math.max(1, blobs.length * 3));
       var cone = new T.InstancedMesh(geo.cone || (geo.cone = new T.ConeGeometry(1, 1, 7)), geo.canopyMat, Math.max(1, cones.length));
       var frond = new T.InstancedMesh(geo.frond || (geo.frond = new T.ConeGeometry(1, .5, 9, 1, true)), geo.frondMat, Math.max(1, palms.length));
-      trees.forEach(function (t2, n2) { var K = TK[t2.k], hh = K.h * t2.s; ps.set(t2.x, hh * (K.palm ? .5 : .35), t2.y); sc.set(K.palm ? .7 : 1, hh * (K.palm ? 1 : .7), K.palm ? .7 : 1); q4.identity(); m4.compose(ps, q4, sc); trunk.setMatrixAt(n2, m4); });
-      var bi = 0; blobs.forEach(function (t2) { var K = TK[t2.k], hh = K.h * t2.s, rr = K.r * t2.s; for (var part2 = 0; part2 < 3; part2++) { var ang = t2.a + part2 * 2.1, off = part2 ? rr * .45 : 0; ps.set(t2.x + Math.cos(ang) * off, hh * .78 + (part2 ? -rr * .12 : rr * .1), t2.y + Math.sin(ang) * off); sc.set(rr * (part2 ? .75 : 1), rr * K.flat * (part2 ? .8 : 1), rr * (part2 ? .75 : 1)); e4.set(0, ang, 0); q4.setFromEuler(e4); m4.compose(ps, q4, sc); var ci2 = part2 * blobs.length + bi; canopy.setMatrixAt(ci2, m4); cc.setHex(K.col[Math.floor((t2.c + part2 * .31) % 1 * K.col.length)]); canopy.setColorAt(ci2, cc); } bi++; }); // main crowns first, then the side lobes: far chunks draw fewer of them
+      trees.forEach(function (t2, n2) { var K = TK[t2.k], hh = K.h * t2.s, baob = K.baob ? t2.s * 1.7 : 1; ps.set(t2.x, hh * (K.palm ? .5 : .35), t2.y); sc.set((K.palm ? .7 : baob), hh * (K.palm ? 1 : .7), (K.palm ? .7 : baob)); q4.identity(); m4.compose(ps, q4, sc); trunk.setMatrixAt(n2, m4); });
+      var bi = 0; blobs.forEach(function (t2) { var K = TK[t2.k], hh = K.h * t2.s, rr = K.r * t2.s, weep = K.weep ? .35 : 0, frangi = K.frangi ? 1 : 3; for (var part2 = 0; part2 < frangi; part2++) { var ang = t2.a + part2 * 2.1, off = part2 ? rr * .45 : 0; ps.set(t2.x + Math.cos(ang) * off, hh * (.78 - weep) + (part2 ? -rr * .12 : rr * .1), t2.y + Math.sin(ang) * off); sc.set(rr * (part2 ? .75 : 1), rr * K.flat * (part2 ? .8 : 1) * (weep ? .7 : 1), rr * (part2 ? .75 : 1)); e4.set(0, ang, 0); q4.setFromEuler(e4); m4.compose(ps, q4, sc); var ci2 = part2 * blobs.length + bi; canopy.setMatrixAt(ci2, m4); cc.setHex(K.col[Math.floor((t2.c + part2 * .31) % 1 * K.col.length)]); canopy.setColorAt(ci2, cc); } bi++; }); // main crowns first, then the side lobes: far chunks draw fewer of them
       canopy.count = bi * 3; grp.userData.can = { lo: canopy, hi: null, n: bi };
       if (R.lod > 1 && bi) { var chi = new T.InstancedMesh(geo.canopy2 || (geo.canopy2 = new T.IcosahedronGeometry(1, 2)), geo.canopyMat, 1); chi.instanceMatrix = canopy.instanceMatrix; chi.instanceColor = canopy.instanceColor; chi.count = bi * 3; chi.castShadow = chi.receiveShadow = true; chi.visible = false; chi.userData.shared = 1; grp.add(chi); grp.userData.can.hi = chi; }
       cones.forEach(function (t2, n2) { var K = TK[t2.k], hh = K.h * t2.s; ps.set(t2.x, hh * .62, t2.y); sc.set(K.r * t2.s, hh * .95, K.r * t2.s); q4.identity(); m4.compose(ps, q4, sc); cone.setMatrixAt(n2, m4); cone.setColorAt(n2, cc.setHex(K.col[t2.c < .5 ? 0 : 1])); });
