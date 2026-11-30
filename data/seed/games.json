@@ -945,42 +945,6 @@
             "bytes": 43019
           },
           {
-            "name": "samaru-prosper",
-            "static_path": "static/js/games/samaru-prosper.js",
-            "exists": true,
-            "bytes": 105
-          },
-          {
-            "name": "samaru-cook",
-            "static_path": "static/js/games/samaru-cook.js",
-            "exists": true,
-            "bytes": 102
-          },
-          {
-            "name": "samaru-workshop",
-            "static_path": "static/js/games/samaru-workshop.js",
-            "exists": true,
-            "bytes": 106
-          },
-          {
-            "name": "samaru-maker",
-            "static_path": "static/js/games/samaru-maker.js",
-            "exists": true,
-            "bytes": 103
-          },
-          {
-            "name": "samaru-weather",
-            "static_path": "static/js/games/samaru-weather.js",
-            "exists": true,
-            "bytes": 105
-          },
-          {
-            "name": "samaru-worldlife",
-            "static_path": "static/js/games/samaru-worldlife.js",
-            "exists": true,
-            "bytes": 107
-          },
-          {
             "name": "samaru-saves",
             "static_path": "static/js/games/samaru-saves.js",
             "exists": true,
