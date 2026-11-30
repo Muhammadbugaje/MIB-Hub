@@ -63,7 +63,8 @@
       var k = sp.shoe.kind, c = sp.shoe.c, sole = sp.shoe.trim || (k === "low" || k === "high" || k === "footy" ? (prim(c) === 0xf8fafc || prim(c) === 0xffffff ? "#cbd5e1" : "#f1f5f9") : "#1f2937");
       if (k === "sandal" || k === "slipper") { var f = put(ft, cap(.062, .15), skin, .075, -.02); f.rotation.z = Math.PI / 2; f.scale.set(.7, 1, 1.05); pm(ft, box(.3, .035, .16), c, .075, -.062); pm(ft, box(.05, .075, .17), c, .11, -.012); if (k === "sandal") pm(ft, box(.03, .06, .17), c, -.03, -.01); return; }
       var sh = pm(ft, cap(.07, .15), c, .075, -.012); sh.rotation.z = Math.PI / 2; sh.scale.set(k === "flat" || k === "heel" || k === "loafer" ? .66 : .82, 1, 1.12);
-      pm(ft, box(.3, k === "boot" ? .05 : .035, .16), sole, .075, -.062);
+      pm(ft, box(.3, k === "boot" ? .05 : .045, .16), sole, .075, -.07);
+      if (k === "flat" || k === "loafer" || k === "heel") pm(ft, box(.15, .022, .12), "#111827", .03, -.095);
       if (k === "high") pm(ft, cap(.068, .05), c, 0, .05); else if (k === "boot") pm(ft, cap(.074, .12), c, 0, .09); else if (k === "heel") pm(ft, box(.07, .06, .1), sole, -.04, -.085); else if (k === "footy") [-.02, .15].forEach(function (x) { pm(ft, box(.03, .03, .13), "#111827", x, -.09); });
     }
     function hairOn(r, sp, hair, capped) {
@@ -122,7 +123,7 @@
       r.body = grp(g);
       /* hips and legs */
       r.hips = grp(r.body);
-      pm(r.hips, ball(.2), body ? prim(sh.c) : legC, 0, .96).scale.set(.82, .7, 1.14);
+      pm(r.hips, ball(.2), body ? prim(sh.c) : legC, 0, .96).scale.set(1, .7, 1.14);
       function leg(z) {
         var hp = grp(r.hips, 0, .92, z); pm(hp, cap(.1, .24), legC, 0, -.21);
         var kn = grp(hp, 0, -.44, 0); pm(kn, ball(.092), legC, 0, 0); pm(kn, cap(.078, .22), lowC, 0, -.19); put(kn, cap(.06, .04), skin, 0, -.36);
@@ -145,7 +146,7 @@
       /* chest, turning on the waist */
       r.chest = grp(r.body, 0, 1.0, 0);
       r.torso = pm(r.chest, cap(.19, .3), sp.torso, 0, .25); r.torso.scale.set(.84, 1, 1.26);
-      pm(r.chest, ball(.1), ac, 0, .5, -.27); pm(r.chest, ball(.1), ac, 0, .5, .27);
+      pm(r.chest, ball(.11), ac, 0, .5, -.34); pm(r.chest, ball(.11), ac, 0, .5, .34);
       if (sp.open) { pm(r.chest, box(.06, .46, .2), sp.open, .15, .24); if (sp.front === "lapel") [-1, 1].forEach(function (s) { var lp = pm(r.chest, box(.02, .3, .06), sp.torso, .172, .36, s * .1); lp.rotation.x = s * .3; }); }
       if (sp.front === "jersey") { put(r.chest, box(.33, .3, .2), 0xffffff, 0, .26); put(r.chest, box(.34, .05, .5), 0xffffff, 0, .06, 0, "t"); }
       else if (sp.front === "buttons" || sp.front === "zip") { if (sp.front === "zip") pm(r.chest, box(.012, .44, .016), "#e5e7eb", .166, .26); else for (var bi = 0; bi < 4; bi++) pm(r.chest, ball(.016), sp.trim || "#f8fafc", .163, .44 - bi * .105); if (sp.trim) pm(r.chest, box(.012, .46, .05), sp.trim, .158, .25); }
@@ -164,9 +165,12 @@
       else if (cl === "wrap") { var wr = pm(r.chest, box(.02, .44, .06), sp.trim || "#f8fafc", .166, .32); wr.rotation.x = .55; }
       else if (cl === "v") pm(r.chest, box(.02, .09, .09), skin, .16, .5).rotation.x = Math.PI / 4;
       put(r.chest, cap(.066, .08), skin, 0, .58);
-      /* head: a big friendly one with a proper face */
-      r.head = grp(r.chest, 0, .56, 0);
-      var hd = put(r.head, ball(.27), skin, 0, .3); hd.scale.set(.96, 1.04, .94);
+      /* head: a smaller, friendlier one perched on a neck */
+      r.head = grp(r.chest, 0, .71, 0);
+      pm(r.chest, cap(.052, .18), skin, 0, .645);
+      var hd = put(r.head, ball(.215), skin, 0, .3); hd.scale.set(.96, 1.04, .94);
+      /* ears, one on each side */
+      [-1, 1].forEach(function (s) { put(r.head, ball(.042), skin, -.26, .32, s * .09); put(r.head, ball(.042), skin, -.26, .16, s * .09); });
       put(r.head, ball(.055), skin, 0, .29, -.255); put(r.head, ball(.055), skin, 0, .29, .255);
       var ey = sp.eyes === "wide" ? [.7, 1.3, 1.05] : sp.eyes === "calm" ? [.6, .78, .95] : [.6, 1.1, .9], brow = sp.brow === "arch" ? .42 : .12, capped = !!(sp.head && !sp.hideHair);
       r.eyes = []; [-1, 1].forEach(function (s) { var e = put(r.head, ball(.052), 0xffffff, .222, .345, s * .1); e.scale.set(ey[0], ey[1], ey[2]); var pu = put(r.head, ball(.03), 0x1a1210, .25, .34, s * .1); r.eyes.push(e, pu); var bw = put(r.head, box(.02, sp.brow === "thick" ? .03 : .018, .085), hair, .25, .425, s * .1); bw.rotation.x = s * brow; });
@@ -182,6 +186,9 @@
         var lg = sp.sleeves !== "short", shd = grp(r.chest, 0, .5, z); if (lg) pm(shd, cap(.068, .22), ac, 0, -.16); else { put(shd, cap(.068, .22), skin, 0, -.16); pm(shd, cap(.084, .07), ac, 0, -.07); }
         var el = grp(shd, 0, -.32, 0); if (lg) { pm(el, ball(.066), ac, 0, 0); pm(el, cap(.058, .2), ac, 0, -.14); } else { put(el, ball(.066), skin, 0, 0); put(el, cap(.058, .2), skin, 0, -.14); }
         put(el, ball(.074), skin, .005, -.31).scale.set(1, 1.18, .8);
+        var hn = put(el, box(.034, .034, .018), skin, .005, -.325, .0); hn.rotation.x = -.15;
+        [-.016, .016].forEach(function (sx) { put(el, ball(.026), skin, .005, -.325, sx * .014); put(el, ball(.02), skin, -.012 + sx * .018, -.35, sx * .008); });
+        if (!low) { [-.014, .014].forEach(function (sx) { put(el, ball(.019), skin, -.022 + sx * .024, -.362, sx * .006); put(el, ball(.017), skin, -.032 + sx * .034, -.372, sx * .004); }); }
         if (sp.sleeves === "wide") pm(el, cyl(.075, .135, .25, 12), ac, 0, -.14).userData.cloth = 1;
         return { sh: shd, el: el };
       }
@@ -508,9 +515,9 @@
   A.LIE = { back: based(SUP), front: based(PRO) };
   /* sitting: on a chair or bench (hips on the seat), on the ground (knees up, a hand behind), kneeling */
   A.SITS = {
-    chair: { hL: 1.45, hR: 1.45, kL: -1.45, kR: -1.45, fL: .1, fR: .1, sL: .55, sR: .55, eL: .5, eR: .5, xL: .08, xR: .08, y: -.5, lean: .08, twist: 0, roll: 0, bend: -.06, fwd: 0, side: 0 },
-    ground: { hL: 1.72, kL: -1.12, fL: -.72, hR: 1.55, kR: -1.38, fR: -.3, sL: -.3, eL: .04, xL: .3, sR: .95, eR: 1.15, xR: .12, lean: .14, bend: -.12, twist: .1, roll: 0, nod: .06, side: 0, fwd: .13, y: -.75 },
-    kneel: { hL: 1.42, kL: -2.95, fL: -1.45, hR: 1.42, kR: -2.95, fR: -1.45, sL: .45, eL: 1.35, xL: -.22, sR: .45, eR: 1.35, xR: -.22, lean: 0, bend: -.22, twist: 0, roll: 0, nod: -.32, side: 0, fwd: 0, y: -.66 } };
+    chair: { hL: 1.15, hR: 1.15, kL: -1.0, kR: -1.0, fL: 0, fR: 0, sL: .45, sR: .45, eL: .6, eR: .6, xL: .1, xR: .1, y: -.5, lean: 0, twist: 0, roll: 0, bend: 0, fwd: 0, side: 0 },
+    ground: { hL: 1.55, hR: 1.55, kL: -1.4, kR: -1.4, fL: .3, fR: .3, sL: -.2, sR: .2, eL: .2, eR: .2, xL: .25, xR: .25, y: -.78, lean: .1, twist: 0, roll: 0, bend: -.12, nod: .05, side: 0, fwd: .05 },
+    kneel: { hL: 1.05, hR: 1.05, kL: -2.75, kR: -2.75, fL: -1.1, fR: -1.1, sL: .4, sR: .4, eL: 1.3, eR: 1.3, xL: -.2, xR: -.2, lean: 0, twist: 0, roll: 0, bend: -.22, nod: -.3, side: 0, fwd: 0, y: -.68 } };
 
   var STANDISH = { hy: 0, lean: 0, bend: -.05, roll: 0, twist: 0, side: 0, hL: .05, kL: -.12, fL: .05, hR: .05, kR: -.12, fR: .05, sL: .12, sR: .12, eL: .3, eR: .3, xL: .08, xR: .08, nod: .04, look: 0 };
   function sw(p, q) { var o = {}, k; for (k in p) o[k] = p[k]; for (k in q) o[k] = q[k]; return o; }

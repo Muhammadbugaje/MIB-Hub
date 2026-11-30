@@ -258,7 +258,10 @@
 
   /* ---------- player actions ---------- */
   Z.emote = function (e) {
-    if (me.veh || me.fall) return; me.emote = e; me.emoteT = e === "sit" ? 1e9 : e === "dance" ? 4 : 1.6; me.sit = e === "sit";
+    if (me.veh || me.fall) return;
+    if (e === "sit") { // never sit inside a wall: slide to a clear spot beside you, or give up
+      var f = S.push(W, me.x, me.y, .45); if (f.hit) { var k, clear = false; for (k = 0; k < 8 && !clear; k++) { var a2 = me.a + k * Math.PI / 4, fx = me.x + Math.cos(a2) * 1.4, fy = me.y + Math.sin(a2) * 1.4; var f2 = S.push(W, fx, fy, .45); if (!f2.hit) { me.x = f2.x; me.y = f2.y; clear = true; } } if (!clear) return; } me.x = f.x; me.y = f.y; }
+    me.emote = e; me.emoteT = e === "sit" ? 1e9 : e === "dance" ? 4 : 1.6; me.sit = e === "sit";
     if (e === "wave") { Z.bark("wave"); var hit = false; Z.npcs.concat(Z.peds).forEach(function (n) { if (dist(n, me) < 9 && !n.fall) { n.wave = 1.6; n.a = Math.atan2(me.y - n.y, me.x - n.x); if (n.def) { var k = "w_" + n.id; if (P.flags[k] !== P.day) { P.flags[k] = P.day; S.bond(P, n.id, 2); Z.float(n.x, n.y - 1.6, "♥", "#f9a8d4"); hit = true; } } else if (n.waved !== P.day) { n.waved = P.day; hit = true; } } }); if (hit) Z.xp(2);
       var sc = Z.places.sculpture; if (Math.hypot(sc.mx - me.x, sc.my - me.y) < 30) { waves = waveT > 0 ? waves + 1 : 1; waveT = 8; if (waves >= 5) { waves = 0; Z.egg("statue", "A statue waved back. It left you ₦2,000."); if (P.eggs.statue === 1) { P.eggs.statue = 2; Z.money(2000); } } } }
     if (e === "dance") { Z.bark("dance"); api.sound.sfx("special"); Z.npcs.forEach(function (n) { if (dist(n, me) < 7 && n.follow) S.bond(P, n.id, 1.5); }); var h = P.time / 60, pl = Z.near(26); if (pl && pl.id === "senate" && (h >= 23.5 || h < 1.5)) Z.egg("senate", "Midnight dance at the Senate. The security men clapped."); }
