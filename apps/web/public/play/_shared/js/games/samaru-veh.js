@@ -162,6 +162,10 @@
     if (pick) { b.add("dark", rbox(1.42, .02, W * .78, .008), -1.44, .968, 0); b.pair("paint", rbox(1.5, .16, .09, .03), -1.42, 1.03, W / 2 - .05); b.add("paint", rbox(.09, .16, W * .98, .03), -h + .05, 1.03, 0); b.tubes("chrome", [-.76, .96, W * .4], [-.76, 1.58, W * .4], .03); b.tube("chrome", [-.76, 1.58, W * .4], [-.76, 1.58, -W * .4], .03); }
     if (kind === "taxi") { b.add("amber", rbox(.34, .13, .2, .04), -.2, 1.48, 0); b.rect("dark", -1.1, .5, .86, .56, zs + .001); }
     if (bus) { b.add("dark", rbox(.5, .08, W * .5, .03), -.4, 2.26, 0); b.pair("paint", rbox(.12, .2, .1, .03), h - .1, 1.5, W / 2 + .1); P.text = { t: "{{GAME_INITIALS}} SHUTTLE", bg: "#f8fafc", fg: "#15803d", w: 2.3, h: .26, x: -.3, y: .62, z: zs + .003 }; }
+    // wheel fenders: arches over the four wheels so they sit in the body, not on it
+    var fd = tw * 1.5, fz = W / 2 - tw / 2 + .025, fy = gc + r * .55;
+    b.pair("paint", rbox(.7, r * 1.05, fd, .03), ax, fy, fz);
+    b.pair("paint", rbox(.7, r * 1.05, fd, .03), -ax, fy, fz);
     P.parts.push({ body: true, geos: b.geos() });
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { wheel(P, ax * q[0], r, (W / 2 - tw / 2 + .03) * q[1], r, tw, low ? "low" : "car", { front: q[0] > 0 }); });
     P.base = ax * 2; P.lights = { x: h, y: hy }; P.motor = true;
@@ -199,6 +203,8 @@
     b.tube("paint", B, Sx, .022); b.tube("paint", Sx, H, .022); b.tube("paint", B, Hb, .026); b.tube("paint", H, Hb, .028); b.tubes("paint", [A[0], A[1], .05], [B[0], B[1], .04], .013); b.tubes("paint", [A[0], A[1], .05], [Sx[0], Sx[1] - .06, .02], .012);
     b.tube("chrome", Sx, [-.31, .94, 0], .014); b.add("dark", rbox(.27, .05, .15, .022), -.31, .96, 0, 0, 0, .04); b.add("chrome", rbox(.34, .015, .16, .006), -.66, .76, 0); b.tubes("chrome", [-.66, .75, .07], [A[0], A[1], .06], .006);
     b.add("paint2", rbox(.5, .012, .06, .005), -.62, r + .385, 0, 0, 0, .1);
+    // rear fender over the back wheel, a seat pad on the frame and a handlebar pad
+    b.add("paint", rbox(.45, .07, .14, .03), -.63, r + .34, 0); b.add("seat", rbox(.22, .04, .1, .02), -.26, .94, 0); b.add("paint2", rbox(.18, .03, .1, .015), -.34, .975, 0);
     P.parts.push({ body: true, geos: b.geos() });
     f.tubes("paint", [.04, -.18, .05], [.23, -.54, .055], .014); f.tube("chrome", [0, 0, 0], [-.06, .26, 0], .016); f.tube("chrome", [-.06, .26, .27], [-.06, .26, -.27], .013); f.pair("rubber", cyl(.02, .1, 6), -.06, .26, .25, Math.PI / 2); f.add("head", sph(.035), .06, .02, 0);
     P.parts.push({ steer: true, geos: f.geos(), pos: H.slice() }); wheel(P, .65 - H[0], r - H[1], 0, r, .04, "bike", { inSteer: true, front: true });
@@ -213,6 +219,8 @@
     b.tube("chrome", [-.5, .24, .19], [-.95, .3, .19], .04); b.add("dark", rbox(.2, .16, .12, .04), -.5, .3, .16);
     P.parts.push({ body: true, geos: b.geos() });
     f.tubes("dark", [.03, -.1, .09], [.16, -.67, .09], .02); f.add("paint", rbox(.36, .06, .15, .028), .16, -.38, 0, 0, 0, -.05); f.tube("dark", [0, -.1, 0], [-.07, .3, 0], .022); f.add("paint", rbox(.16, .14, .24, .05), -.04, .22, 0); f.add("head", sph(.07), .03, .22, 0, 0, 0, 0, .5, 1, 1);
+    // front fender over the front wheel so it sits under the body
+    f.add("paint", rbox(.34, .06, .2, .03), .14, -.34, 0);
     f.tube("dark", [-.08, .32, .3], [-.08, .32, -.3], .015); f.pair("rubber", cyl(.022, .1, 6), -.08, .32, .27, Math.PI / 2); f.pair("chrome", cyl(.05, .012, 10), -.08, .5, .24, 0, 0, Math.PI / 2); f.tubes("chrome", [-.08, .32, .22], [-.08, .5, .24], .006);
     P.parts.push({ steer: true, geos: f.geos(), pos: H.slice() }); wheel(P, .6 - H[0], r - H[1], 0, r, .13, "moto", { inSteer: true, front: true }); wheel(P, -.6, r, 0, r, .14, "moto");
     P.lights = { x: .55, y: 1.1, one: true }; P.anc = { seat: [-.36, .97], grip: [.36, 1.22, .27], foot: [.12, .24, .09], lean: -.06, maxLean: -.45, pillion: { seat: [-.7, .97], foot: [-.18, .24, .12], lean: -.02 } }; return P;
@@ -227,6 +235,8 @@
     b.tube("chrome", [.14, .4, .17], [-.35, .3, .2], .028); b.tube("chrome", [-.35, .3, .2], [-.98, .44, .21], .05, .058);
     b.add("paint", ext("okfr", path([[-.52, .66], [-.8, .74, -1.06, .6], [-1.07, .56], [-.8, .68, -.52, .61]]), .17, .03)); b.add("tail", rbox(.06, .08, .14, .02), -1.02, .72, 0); b.add("white", rbox(.02, .11, .2, .006), -1.08, .56, 0);
     b.add("chrome", rbox(.3, .015, .24, .006), -.92, .95, 0); b.tubes("chrome", [.0, .3, .13], [-.1, .28, .2], .012);
+    // side rails over both wheels so the rider's legs stay inside the body
+    b.tube("chrome", [-.98, .52, W / 2 - .03], [-.98, .98, W / 2 - .03], .012); b.tube("chrome", [-.98, .52, -W / 2 + .03], [-.98, .98, -W / 2 + .03], .012);
     P.parts.push({ body: true, geos: b.geos() });
     f.tubes("chrome", [.0, .04, .095], [ax - H[0], r - H[1], .095], .026); f.add("paint", ext("okff", path([[.5, -.34], [.3, -.26, .06, -.4], [.05, -.44], [.3, -.31, .5, -.39]]), .15, .03));
     f.add("dark", sph(.105), .1, -.04, 0, 0, 0, 0, .9, 1, 1); f.add("head", sph(.09), .15, -.04, 0, 0, 0, 0, .6, 1, 1); f.tube("chrome", [-.02, .04, .1], [-.02, .04, -.1], .02); f.tubes("chrome", [-.02, .04, .09], [-.14, .2, .34], .014); f.pair("rubber", cyl(.024, .12, 6), -.14, .2, .36, Math.PI / 2);
