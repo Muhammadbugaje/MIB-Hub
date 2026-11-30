@@ -436,6 +436,13 @@
     else { people(dt); trafficStep(dt); foes(dt); things(dt); jobStep(dt); if (Z.jobs) Z.jobs.tick(dt); raceStep(dt); security(dt); netStep(dt); dateStep(dt); if (Z.wanted && Z.wanted.updateUnits) Z.wanted.updateUnits(dt); }
     var pl = Z.near(13); if (pl !== Z.lastPlace) { Z.lastPlace = pl; /* cache first: an emit may start the next step */ if (pl) { Z.emit({ t: "go", place: pl.id, night: S.isNight(P) }); if (pl.id === P.home) Z.emit({ t: "go", place: "@home", night: S.isNight(P) }); } }
     var st = Z.step(); if (st && st.t === "go" && st.night && pl && (pl.id === st.place || (st.place === "@home" && pl.id === P.home)) && S.isNight(P)) Z.emit({ t: "go", place: st.place, night: true });
+    /* Ride step: if a vehicle of the needed type isn't already nearby, spawn one right next to the player so
+       tutorial missions don't force a cross-campus trek. Spawns once per ride step. */
+    if (st && st.t === "ride" && st.veh && !me.veh && !st._rideSpawned) {
+      var near = false; for (var _c = 0; _c < Z.cars.length; _c++) { if (Z.cars[_c].type === st.veh && Math.hypot(Z.cars[_c].x - me.x, Z.cars[_c].y - me.y) < 12) { near = true; break; } }
+      if (!near) { var f3 = S.push(W, me.x + Math.cos(me.a) * 3, me.y + Math.sin(me.a) * 3, 1.2); Z.cars.push({ id: Z.cars.length, type: st.veh, x: f3.x, y: f3.y, a: me.a, vx: 0, vy: 0, speed: 0, col: VCOL[st.veh] || "#f59e0b", hx: f3.x, hy: f3.y, ha: me.a, free: true }); }
+      st._rideSpawned = true;
+    }
     routeT -= dt; if (routeT <= 0) { routeT = 1.2; var tg = Z.objective().target; Z.route = tg && Math.hypot(tg.x - me.x, tg.y - me.y) > 12 ? S.route(W, me.x, me.y, tg.x, tg.y, !!me.veh && me.veh.type !== "bike" && me.veh.type !== "skate") : null; }
     goalT -= dt; if (goalT <= 0) { goalT = 2.5; goals(); }
     saveT += dt; if (saveT > 15) { saveT = 0; Z.save(); }

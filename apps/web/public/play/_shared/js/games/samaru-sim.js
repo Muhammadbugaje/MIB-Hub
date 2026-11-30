@@ -13,23 +13,49 @@
 
   /* ---------- vehicles ---------- */
   // lvl: player level that unlocks the licence. max m/s, acc m/s², turn rad/s, grip (higher = less slide), seats = can carry a passenger.
+  // sus: suspension {stiffness, damp, height} per vehicle type. stiffness = how fast the wheel returns to ride height,
+  // damp = how quickly compression dies out (bounciness), height = max bump travel. All feel tuning is data-only.
   S.VEH = {
-    skate: { two: 1, name: "Skateboard", lvl: 1, max: 7, acc: 4.2, turn: 2.5, grip: 7, len: 1.0, wid: .45, rent: 0, effort: .1 },
-    bike: { two: 1, name: "Bicycle", lvl: 1, max: 9, acc: 3.8, turn: 2.3, grip: 9, len: 1.8, wid: .55, rent: 0, effort: .14 },
-    scooter: { two: 1, name: "Scooter", lvl: 2, max: 14, acc: 5.5, turn: 2.3, grip: 8, len: 1.7, wid: .6, rent: 50, seats: 1 },
-    okada: { two: 1, name: "Okada", lvl: 3, max: 20, acc: 8, turn: 2.1, grip: 7, len: 2.1, wid: .8, rent: 100, seats: 2 },
-    keke: { name: "Keke", lvl: 4, max: 14, acc: 5, turn: 1.9, grip: 8, len: 2.8, wid: 1.4, rent: 150, seats: 3 },
-    car: { name: "Saloon car", lvl: 5, max: 28, acc: 7.5, turn: 1.8, grip: 7, pwr: .35, len: 4.4, wid: 1.9, rent: 300, seats: 4 },
-    sport: { name: "Sports car", lvl: 8, max: 40, acc: 12, turn: 1.9, grip: 6, pwr: .62, len: 4.5, wid: 2.0, rent: 800, seats: 1 },
-    plane: { name: "Light aircraft", lvl: 10, max: 62, acc: 9, turn: 1.15, grip: 4, len: 7.5, wid: 9.5, rent: 2500, takeoff: 27, seats: 1 }
+    skate: { two: 1, name: "Skateboard", lvl: 1, max: 7, acc: 4.2, turn: 2.5, grip: 7, len: 1.0, wid: .45, rent: 0, effort: .1, sus: { stiffness: 3, damp: 3, height: 0.02 } },
+    bike: { two: 1, name: "Bicycle", lvl: 1, max: 9, acc: 3.8, turn: 2.3, grip: 9, len: 1.8, wid: .55, rent: 0, effort: .14, sus: { stiffness: 1.2, damp: 1.8, height: 0.10 } },
+    scooter: { two: 1, name: "Scooter", lvl: 2, max: 14, acc: 5.5, turn: 2.3, grip: 8, len: 1.7, wid: .6, rent: 50, seats: 1, rpmBase: 95, rpmPerMps: 4, sus: { stiffness: 1.0, damp: 1.6, height: 0.12 } },
+    okada: { two: 1, name: "Okada", lvl: 3, max: 20, acc: 8, turn: 2.1, grip: 7, len: 2.1, wid: .8, rent: 100, seats: 2, rpmBase: 100, rpmPerMps: 4.5, sus: { stiffness: 0.9, damp: 1.4, height: 0.15 } },
+    keke: { name: "Keke", lvl: 4, max: 14, acc: 5, turn: 1.9, grip: 8, len: 2.8, wid: 1.4, rent: 150, seats: 3, rpmBase: 115, rpmPerMps: 3.5, sus: { stiffness: 0.6, damp: 1.1, height: 0.20 } },
+    car: { name: "Saloon car", lvl: 5, max: 28, acc: 7.5, turn: 1.8, grip: 7, pwr: .35, len: 4.4, wid: 1.9, rent: 300, seats: 4, rpmBase: 70, rpmPerMps: 3, sus: { stiffness: 0.8, damp: 1.4, height: 0.18 } },
+    sport: { name: "Sports car", lvl: 8, max: 40, acc: 12, turn: 1.9, grip: 6, pwr: .62, len: 4.5, wid: 2.0, rent: 800, seats: 1, rpmBase: 85, rpmPerMps: 5, sus: { stiffness: 1.4, damp: 1.9, height: 0.10 } },
+    plane: { name: "Light aircraft", lvl: 10, max: 62, acc: 9, turn: 1.15, grip: 4, len: 7.5, wid: 9.5, rent: 2500, takeoff: 27, seats: 1, rpmBase: 90, rpmPerMps: 3.5, sus: { stiffness: 0.5, damp: 1.0, height: 0.25 } }
   };
   S.VEH_ORDER = ["skate", "bike", "scooter", "okada", "keke", "car", "sport", "plane"];
-  // inp: {throttle -1..1, steer -1..1, brake (handbrake)}. surf: top-speed factor of the ground (1 road, <1 off-road).
-  // The engine pushes hard up to about half speed and then tapers. Steering is eased in and out (v.st), is slow to
-  // bite when crawling, and tightens less at speed. Tyres hold the line; only the handbrake lets the tail slide.
+  // Per-surface tire grip: road 1.0, dirt 0.7, grass 0.5, water 0.3. Wet multiplies grip by 0.65.
+  S.SURFACE = { road: 1.0, dirt: 0.7, grass: 0.5, water: 0.3 };
+  S.wet = 1; // 1 dry, set to .65 when it is raining / the road is wet
+  // surfaceAt(W, x, y): which surface the point sits on. Looks at the nearest road (within ~1.5 m) first, then water,
+  // otherwise grass/dirt by biome.
+  S.surfaceAt = function (W, x, y) {
+    var n = W && S.nearRoad ? S.nearRoad(W, x, y, 1.5) : null; if (n) return "road";
+    if (W && S.inWater && S.inWater(W, x, y)) return "water";
+    var bi = W && S.biome ? S.biome(W, x, y) : null; if (bi) return bi.kind === 2 ? "dirt" : "grass";
+    return "grass";
+  };
+  // S.tyreDamage(v, wheelIndex, grip): deflate one tyre to ~0.5 grip so the car pulls to that side.
+  S.tyreDamage = function (v, wheelIndex, grip) {
+    var nw = v.two ? 2 : 4; if (!v.tyre) { v.tyre = []; for (var t = 0; t < nw; t++) v.tyre.push(1); }
+    v.tyre[wheelIndex] = clamp(grip == null ? 0.5 : grip, 0, 1);
+    return v.tyre;
+  };
+  // inp: {throttle -1..1, steer -1..1, brake (handbrake)}. surf: grip factor of the ground (1 road, .7 dirt, .5 grass,
+  // .3 water; wet multiplies by .65). The engine pushes hard up to about half speed and then tapers. Steering is eased
+  // in and out (v.st), is slow to bite when crawling, and tightens less at speed. Inputs under ~6% are ignored so a
+  // drifting stick cannot twitch the car. Tyres hold the line; only the handbrake lets the tail slide.
+  //
+  // Per-wheel suspension (v.wc, v.wcv): each wheel compresses independently. Braking dives the nose (front wheels
+  // compress), power squats the rear, cornering loads the outside wheels. v.pitch / v.roll are the resulting body
+  // angles for the renderer. v.health (0..100) scales top speed; v.tyre[] per-wheel grip multipliers (gunshot/curb
+  // damage deflate a tyre to ~0.5 and pull the car to that side).
   S.stepVehicle = function (v, spec, inp, dt, surf) {
     var fx = Math.cos(v.a), fy = Math.sin(v.a), vf = v.vx * fx + v.vy * fy, vl = -v.vx * fy + v.vy * fx;
-    var soft = surf == null ? 1 : 1 - (1 - surf) * .6, top = spec.max * soft * (v.boost || 1), th = clamp(inp.throttle || 0, -1, 1), rev = Math.max(3, spec.max * .28), hb = !!inp.brake, two = !!spec.two, vf0 = vf;
+    var soft = surf == null ? 1 : 1 - (1 - surf) * .6, gripMult = surf == null ? 1 : surf, top = spec.max * soft * (v.boost || 1) * clamp((v.health == null ? 100 : v.health) / 100, .35, 1);
+    var th = clamp(inp.throttle || 0, -1, 1), rev = Math.max(3, spec.max * .28), hb = !!inp.brake, two = !!spec.two, vf0 = vf;
     // pedal feel: the throttle and the brake come in over about a tenth of a second and let go faster, so a press is
     // a push, not a jolt. Brakes are what the machine can really do: a bicycle about 0.75 g, a car about 1 g.
     var te = v.thE || 0, rate = (Math.abs(th) > Math.abs(te) && th * te >= 0 ? 9 : 18) * dt; te = Math.abs(th - te) <= rate ? th : te + Math.sign(th - te) * rate; v.thE = te; th = te;
@@ -38,27 +64,67 @@
     else if (th < 0) { if (vf > .4) vf = Math.max(0, vf + brk * th * dt); else vf += spec.acc * .7 * th * dt * clamp((1 + vf / rev) / .45, 0, 1); }
     // handbrake: the rear wheel locks. It scrubs speed gently (the foot brake is the one that stops you) and lets the tail go.
     if (hb) { var b = (two ? 2.4 : 2.6) * dt; vf = Math.abs(vf) <= b ? 0 : vf - Math.sign(vf) * b; }
-    if (th === 0) { var roll = (.7 + Math.abs(vf) * .09) * dt; vf = Math.abs(vf) <= roll ? 0 : vf - Math.sign(vf) * roll; }
+    if (th === 0) { var rollD = (.7 + Math.abs(vf) * .09) * dt; vf = Math.abs(vf) <= rollD ? 0 : vf - Math.sign(vf) * rollD; }
     if (vf > top) vf -= (vf - top) * Math.min(1, 1.6 * dt);
     // steering is eased: a tap is a small correction, a hold winds on lock progressively (slower the faster you go),
     // and letting go centres it. Inputs under a few percent are ignored, so a drifting stick or camera cannot twitch it.
     var sv = Math.abs(vf), want = clamp(inp.steer || 0, -1, 1); if (Math.abs(want) < .06) want = 0;
-    var st = v.st || 0, rate = (want === 0 ? 5 : want * st < 0 ? 7 : 2.2 + 2.4 * (1 - clamp(sv / spec.max, 0, 1))) * dt;
-    st = Math.abs(want - st) <= rate ? want : st + Math.sign(want - st) * rate; v.st = st;
+    var st = v.st || 0, srate = (want === 0 ? 5 : want * st < 0 ? 7 : 2.2 + 2.4 * (1 - clamp(sv / spec.max, 0, 1))) * dt;
+    st = Math.abs(want - st) <= srate ? want : st + Math.sign(want - st) * srate; v.st = st;
     var low = clamp(sv / (hb ? 2.5 : 5), 0, 1), yaw = st * spec.turn * low / (1 + Math.pow(sv / (spec.max * .75), 2) * 1.1) * (vf < 0 ? -1 : 1);
-    // weight transfer: braking loads the front tyres and the nose turns in a little sharper; full power unloads them
+    // weight transfer: braking loads the front tyres and the nose turns in a little sharper; full power unloads the
+    // rear tyres, so powerful machines oversteer on power and the slide is caught, not snapped.
     var ax = (vf - vf0) / Math.max(dt, 1e-4); v.ax = (v.ax || 0) + (ax - (v.ax || 0)) * (1 - Math.exp(-dt * 10)); yaw *= 1 + clamp(-v.ax * Math.sign(vf || 1) / 40, -.08, .15);
-    // rear grip: full when rolling, low while the handbrake is on, and reduced under full power in a hard, fast
-    // corner for the machines with the power to do it (spec.pwr). It eases back, so a slide is caught, not snapped.
-    var pwr = spec.pwr && th > .9 && Math.abs(st) > .85 && sv > spec.max * .45 ? spec.pwr : 0, gw = hb && sv > 2 ? .08 : pwr ? 1 - pwr : 1, gk = v.gk == null ? 1 : v.gk;
+    var pwr = spec.pwr && th > .9 && Math.abs(st) > .85 && sv > spec.max * .45 ? spec.pwr : 0, wt = clamp(v.ax / 50, -.25, .25);
+    var gw = hb && sv > 2 ? .08 : pwr ? 1 - pwr : 1; gw = clamp(gw * (1 - wt), .05, 1); // accel unloads rear, brake loads it
+    var gk = v.gk == null ? 1 : v.gk;
     gk += (gw - gk) * (1 - Math.exp(-dt * (gw < gk ? 9 : th > .3 && v.slide > 1.5 ? 1.5 : 3))); v.gk = gk;
-    // with the tail loose the nose turns in harder; and a sliding machine always wants to point where it is going,
-    // which is what lets a drift be held on the throttle, caught with opposite lock, and never wound into a spin
+    // slip angle: with the tail loose the nose turns in harder, and a sliding machine always wants to point where it
+    // is going, which is what lets a drift be held on the throttle, caught with opposite lock, and never wound into a spin.
     var slip = Math.atan2(vl, Math.max(2, sv));
     yaw = yaw * (1 + (1 - gk) * (hb ? (two ? .5 : .6) : .25)) + slip * (hb ? .15 : 2.2) * clamp(sv / 4, 0, 1) * (vf < 0 ? -1 : 1);
+    // ---- per-wheel suspension (compression, stiffness, damp, height) ----
+    // each wheel compresses independently: braking dives the nose, power squats the rear, cornering loads outside wheels.
+    if (!v.wc) { var nw = two ? 2 : 4; v.wc = []; v.wcv = []; for (var wi = 0; wi < nw; wi++) { v.wc.push(0); v.wcv.push(0); } }
+    var sus = spec.sus || { stiffness: 1, damp: 1.5, height: 0.15 };
+    // wheel order matches V.build: [front-right, front-left, rear-right, rear-left] (even index = right side).
+    var lat = yaw * sv / Math.max(dt, 1e-4), nw = v.wc.length;
+    for (var wi = 0; wi < nw; wi++) {
+      var rear = wi >= nw / 2, right = (wi % 2) === 0;
+      var base = rear ? 0.45 : 0.55;
+      var pitchLoad = -v.ax;        // >0 under braking (front dives), <0 under power
+      var lon = rear ? -pitchLoad : pitchLoad;   // front dives under brake, rear squats under power
+      var rollLoad = lat * 0.4;     // lateral cornering load
+      var latc = right ? rollLoad : -rollLoad;   // outside wheel compresses in a turn
+      var target = clamp(base + lon * 0.003 + latc * 0.002, 0, 1);
+      var cur = v.wc[wi], vel = v.wcv[wi];
+      var acc = sus.stiffness * 8 * (target - cur) - sus.damp * 4 * vel;
+      vel += acc * dt; cur += vel * dt;
+      cur = clamp(cur, 0, 1);
+      if ((cur <= 0 && vel < 0) || (cur >= 1 && vel > 0)) vel = 0;
+      v.wc[wi] = cur; v.wcv[wi] = vel;
+    }
+    // body angles: nose down under braking / squat under power; outside down in a corner. Softer suspension rolls
+    // more (a keke wobbles, a sports car stays flat).
+    var fc = 0, rc = 0, lc = 0, rc2 = 0;
+    for (var wi = 0; wi < nw; wi++) { if (wi < nw / 2) fc += v.wc[wi]; else rc += v.wc[wi]; if (wi % 2 === 0) rc2 += v.wc[wi]; else lc += v.wc[wi]; }
+    var half = nw / 2;
+    v.pitch = clamp((fc - rc) / half * 1.2, -.3, .3);
+    var soft = 1 / Math.max(0.3, sus.stiffness); // softer suspension -> more body roll
+    v.roll = clamp((rc2 - lc) / half * 0.9 * clamp(soft * 0.9, 0.5, 1.4), -.45, .45);
+    // tyre damage: a flat tyre grips less and pulls the car toward the flat side.
+    var tyre = v.tyre || []; if (tyre.length < nw) { tyre = []; for (var ti = 0; ti < nw; ti++) tyre.push(1); v.tyre = tyre; }
+    var lG = 0, rG = 0, nL = 0, nR = 0;
+    for (var wi = 0; wi < nw; wi++) { var tg = tyre[wi]; if (wi % 2 === 0) { rG += tg; nR++; } else { lG += tg; nL++; } }
+    lG = lG / Math.max(1, nL); rG = rG / Math.max(1, nR);
+    var tyreGrip = Math.min(lG, rG);
+    var pullYaw = (rG - lG) * 0.12; // flat left tyre (lG<rG) -> negative yaw, pulls left
+    // integrate heading, then lateral grip: road holds, off-road slides, a flat tyre or handbrake breaks it away.
     var wx = fx * vf - fy * vl, wy = fy * vf + fx * vl;
-    v.a += yaw * dt; v.yaw = yaw; fx = Math.cos(v.a); fy = Math.sin(v.a);
-    vf = wx * fx + wy * fy; vl = (-wx * fy + wy * fx) * Math.exp(-spec.grip * (.3 + 2.9 * gk) * (1 + Math.max(0, Math.abs(slip) - (two ? .32 : .6)) * (two ? 6 : 3)) * dt);
+    v.a += (yaw + pullYaw) * dt; v.yaw = yaw; fx = Math.cos(v.a); fy = Math.sin(v.a);
+    var latGrip = spec.grip * gripMult * (.3 + 2.9 * gk) * tyreGrip;
+    var slipExcess = Math.max(0, Math.abs(slip) - (two ? .32 : .6));
+    vl = (-wx * fy + wy * fx) * Math.exp(-latGrip * (1 + slipExcess * (two ? 6 : 3)) * dt);
     if (v.slide > 1.5 && !hb) vf -= vf * Math.min(.35, v.slide * .012) * dt; // a slide bleeds speed gradually
     v.vx = fx * vf - fy * vl; v.vy = fy * vf + fx * vl;
     v.x += v.vx * dt; v.y += v.vy * dt; v.speed = vf; v.slide = Math.abs(vl); v.slip = Math.atan2(vl, Math.max(1, Math.abs(vf))); v.lock = hb && Math.hypot(vf, vl) > 1.5;

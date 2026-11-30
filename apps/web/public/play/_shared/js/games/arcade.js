@@ -181,7 +181,7 @@
       groove: GROOVES[o.groove || style] || GROOVES.anthem, lead: o.lead || (style === "chip" ? "square" : style === "calm" ? "sine" : r() < .5 ? "sawtooth" : "square"),
       pad: o.pad !== false, swing: style === "funk" || style === "afro" ? .12 : 0, bright: o.bright || 1800 + r() * 2600, arp: o.arp != null ? o.arp : r() < .5 };
   }
-  var Sound = { ac: null, muted: store("muted") === true, vol: store("vol") == null ? .7 : store("vol"), timer: 0, step: 0, next: 0, song: null, lastSfx: {} };
+  var Sound = { ac: null, muted: store("muted") === true, vol: store("vol") == null ? .7 : store("vol"), timer: 0, step: 0, next: 0, song: null, lastSfx: {}, _curPan: 0, listener: { x: 0, y: 0, yaw: 0 } };
   Sound.ensure = function () {
     if (this.ac || this.muted) return !!this.ac;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -197,7 +197,9 @@
   };
   Sound.env = function (g, t, a, peak, dec) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + dec); };
   Sound.osc = function (type, f, t, dur, peak, dest, o) {
-    o = o || {}; var a = this.ac, s = a.createOscillator(), g = a.createGain(); s.type = type; s.frequency.setValueAtTime(f, t);
+    o = o || {}; var a = this.ac, s = a.createOscillator(), g = a.createGain(); s.type = type;
+    if (!o.nj) f *= Sound.pitchJitter(); // ±6% pitch variance so repeats don't sound like a machine gun
+    s.frequency.setValueAtTime(f, t);
     if (o.slide) s.frequency.exponentialRampToValueAtTime(Math.max(20, f * o.slide), t + dur); if (o.detune) s.detune.value = o.detune;
     var node = s; if (o.cut) { var fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.setValueAtTime(o.cut, t); if (o.cutEnd) fl.frequency.exponentialRampToValueAtTime(o.cutEnd, t + dur); fl.Q.value = o.q || 1; s.connect(fl); node = fl; }
     node.connect(g); g.connect(dest); this.env(g, t, o.att || .005, peak, dur); s.start(t); s.stop(t + dur + (o.att || .005) + .05); return g;
@@ -236,9 +238,20 @@
     }
     T.timer = setTimeout(function () { T.loop(); }, 60);
   };
+  // Pitch variance: every playback ±6% pitch so repeats don't sound like a machine gun.
+  // Deterministic per-call jitter derived from the audio clock so it's repeatable for tests.
+  Sound._jit = 0;
+  Sound.pitchJitter = function () { Sound._jit = (Sound._jit * 31 + 7) % 97; return 0.94 + Sound._jit / 97 * 0.12; };
   Sound.sfx = function (name, o) {
     if (this.muted || !this.ac) return; var T = this, t = T.ac.currentTime, last = T.lastSfx[name] || 0;
-    if (t - last < ({ bounce: .09, hit: .05, click: .03, zap: .06, kick: .06 }[name] || 0)) return; T.lastSfx[name] = t; var F = T.fx;
+    if (t - last < ({ bounce: .09, hit: .05, click: .03, zap: .06, kick: .06 }[name] || 0)) return; T.lastSfx[name] = t; var F = T.fx, jit = Sound.pitchJitter();
+    // Spatial: pan + distance falloff from {x, y} relative to the listener
+    var pan = 0, gMult = 1;
+    if (o && o.x != null && o.y != null) { var dx = o.x - T.listener.x, dy = o.y - T.listener.y, d = Math.sqrt(dx * dx + dy * dy); pan = Math.max(-1, Math.min(1, Math.sin(Math.atan2(dy, dx) - (T.listener.yaw || 0)))); gMult = Math.max(0, 1 / (1 + Math.pow(d / 120, 1.6))); if (gMult < .012) return; }
+    // Route every osc of this sound through a per-call gain + pan so spatial placement sticks.
+    var wrap = T.ac.createGain(); wrap.gain.value = gMult; wrap.connect(F);
+    var panNode = null; if (Math.abs(pan) > .01 && T.ac.createStereoPanner) { panNode = T.ac.createStereoPanner(); panNode.pan.value = pan; wrap.connect(panNode); panNode.connect(F); }
+    F = wrap;
     ({ kick: function () { T.osc("sine", 180, t, .14, .7, F, { slide: .35 }); T.noise(t, .05, .25, F, "bandpass", 1800); },
        bounce: function () { T.osc("triangle", 260, t, .07, .25, F, { slide: .7 }); },
        jump: function () { T.osc("square", 260, t, .16, .09, F, { slide: 2.2, cut: 3000 }); },
@@ -258,7 +271,17 @@
        lose: function () { [392, 330, 262, 196].forEach(function (f, i) { T.osc("triangle", f, t + i * .18, .32, .14, F); }); },
        whistle: function () { T.osc("sine", 2600, t, .35, .14, F, { detune: 30 }); T.osc("sine", 2750, t, .35, .08, F); },
        click: function () { T.osc("square", 1100, t, .03, .05, F); },
-       ko: function () { T.osc("sawtooth", 400, t, .9, .2, F, { slide: .15, cut: 2000 }); }
+       ko: function () { T.osc("sawtooth", 400, t, .9, .2, F, { slide: .15, cut: 2000 }); },
+       gunshot: function () { T.noise(t, .12, .3, F, "highpass", 4000); T.osc("sawtooth", 900, t, .04, .15, F, { cut: 7000 }); T.osc("sawtooth", 450, t, .06, .08, F, { slide: .6, cut: 2500 }); },
+       reload: function () { T.osc("square", 700, t, .06, .1, F); T.osc("square", 900, t + .08, .06, .1, F); T.noise(t + .16, .04, .1, F, "highpass", 6000); },
+       explosion: function () { T.noise(t, .5, .5, F, "lowpass", 700); T.osc("sine", 50, t, .9, .6, F, { slide: .2 }); T.osc("square", 120, t + .05, .3, .25, F, { slide: .8 }); },
+       horn: function () { T.osc("sawtooth", 220, t, .5, .12, F); T.osc("sawtooth", 264, t, .5, .08, F); },
+       siren: function () { T.osc("triangle", 800 + Math.sin(t * 6) * 300, t, .25, .15, F); },
+       crash_car: function () { T.noise(t, .6, .45, F, "lowpass", 900); T.osc("sine", 110, t, .6, .35, F, { slide: .5 }); },
+       crash_moto: function () { T.noise(t, .35, .3, F, "bandpass", 2500); T.osc("square", 220, t, .35, .2, F, { slide: .4 }); },
+       hit_person: function () { T.noise(t, .1, .3, F, "lowpass", 1400); T.osc("square", 140, t, .12, .25, F, { slide: .5 }); },
+       whoosh: function () { T.noise(t, .2, .18, F, "bandpass", 1800); T.osc("sawtooth", 300, t, .2, .08, F, { slide: 3 }); },
+       pickup: function () { T.osc("square", 1100, t, .06, .12, F); T.osc("square", 1400, t + .07, .1, .12, F); },
     }[name] || function () {})();
   };
   // Crowd: no noise bed (it sounded like radio static). Cheers and groans are short musical stingers instead.
@@ -357,8 +380,10 @@
         for (var i = 0; i < n; i++) fxState.confetti.push({ x: px == null ? Math.random() * 960 : px, y: py == null ? -20 - Math.random() * 200 : py, vx: (Math.random() - .5) * (px == null ? 120 : 700), vy: px == null ? 60 + Math.random() * 120 : -200 - Math.random() * 500, r: Math.random() * 6.28, vr: (Math.random() - .5) * 12, w: 6 + Math.random() * 6, h: 3 + Math.random() * 5, col: cols[i % cols.length], life: 3 + Math.random() * 2 }); },
       banner: function (text, o) { o = o || {}; var b = { text: text, t: 0, dur: o.dur || 2.2, col: o.col || "#ffd84a", edge: o.edge || "#8a4b00", sad: !!o.sad, size: o.size || 120, sub: o.sub || "", y: o.y || 230 }; b.img = bannerImage(b); fxState.banners.push(b); },
       slowmo: function (f, d) { if (reduce) return; fxState.slow = f; fxState.slowT = d; },
-      hitstop: function (d) { fxState.stop = Math.max(fxState.stop, d); },
+      hitstop: function (d) { fxState.stop = Math.max(fxState.stop, d); if (this.music) this.duck(0.5, 0.09); },
       flash: function (col, d) { if (!reduce && regGet("flashes") !== false) fxState.flash = { col: col, t: d, d: d }; },
+      // Duck the music bus so impacts read during hitstop or a ceremony. to=1 restores.
+      duck: function (to, secs) { if (!this.music || !this.ac) return; var g = this.music.gain, now = this.ac.currentTime; g.cancelScheduledValues(now); g.setTargetAtTime(to == null ? 0.45 : to, now, 0.05); g.setTargetAtTime(1, now + (secs || 1.2), 0.25); },
       zoom: function (z, px, py) { if (reduce || !SET.shake) return; fxState.zoom = z; fxState.zx = px == null ? 480 : px; fxState.zy = py == null ? 270 : py; },
       show: function (html, on) { ov.innerHTML = '<div class="gm-dlg" role="dialog" aria-modal="true">' + html + "</div>"; ov.hidden = false; ov.onclick = function (e) { var b = e.target.closest("[data-act]"); if (b && on) { Sound.sfx("click"); on(b.getAttribute("data-act"), b); } }; var f = ov.querySelector(".gm-btn--go, button"); if (f) f.focus({ preventScroll: true }); },
       hide: function () { ov.hidden = true; ov.innerHTML = ""; cv.focus({ preventScroll: true }); },

@@ -723,6 +723,12 @@
             "bytes": 32278
           },
           {
+            "name": "wanted",
+            "static_path": "static/js/games/wanted.js",
+            "exists": true,
+            "bytes": 9612
+          },
+          {
             "name": "samaru-core",
             "static_path": "static/js/games/samaru-core.js",
             "exists": true,

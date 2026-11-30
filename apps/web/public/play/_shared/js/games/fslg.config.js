@@ -5,5 +5,5 @@
    NOTE: initialsOverride should NOT be hardcoded as "FSLG" — it is set live via the config API.
 */
 (function (r) { var C =
-{"gameName": "Freshers School Life", "gameShortName": "FSLG", "initialsOverride": "", "tagline": "One school, a thousand stories.", "author": "Muhammad Iliyasu Bugaje", "primaryColour": "#f59e0b", "secondaryColour": "#0f766e", "currencyName": "naira", "currencySymbol": "₦"}
+{"gameName": "Freshers School Life", "gameShortName": "{{GAME_INITIALS}}", "initialsOverride": "", "tagline": "One school, a thousand stories.", "author": "Muhammad Iliyasu Bugaje", "primaryColour": "#f59e0b", "secondaryColour": "#0f766e", "currencyName": "naira", "currencySymbol": "₦"}
 ; r.GameConfigDefault = C; var D = r.SamaruData; if (D && !D.CONFIG) { D.CONFIG = {}; for (var k in C) D.CONFIG[k] = C[k]; D.CONFIG.configVersion = 0; }})(typeof self !== "undefined" ? self : this);

@@ -283,7 +283,7 @@
       else if (pt.prop) { u.prop = fill(grp, pt.geos); var d = new T.Mesh(GEO.pdisc || (GEO.pdisc = new T.CircleGeometry(1.15, 20)), ms.disc); d.rotation.y = Math.PI / 2; d.visible = false; u.propDisc = d; var hold = new T.Group(); hold.position.copy(grp.position); grp.position.set(0, 0, 0); hold.add(grp); hold.add(d); body.add(hold); }
       else if (pt.door) { u.door = fill(grp, pt.geos); body.add(grp); }
       else if (pt.sw) { u.sw = fill(grp, pt.geos); body.add(grp); if (u.anc) u.anc.wheel = { c: pt.pos.slice(), r: .15 }; } // anc.wheel and anc.wheelA: where the hands go (for the animation worker)
-      else if (pt.wheel) { var spin = fill(new T.Group(), pt.geos); grp.add(spin); (pt.inSteer ? steer : pt.onBody ? body : g).add(grp); u.wheels.push({ pivot: grp, spin: spin, r: pt.wheel, front: !!pt.front && !pt.inSteer, rear: !pt.front && pt.pos[0] < 0, x: pt.pos[0], z: pt.pos[2] }); }
+      else if (pt.wheel) { var spin = fill(new T.Group(), pt.geos); grp.add(spin); (pt.inSteer ? steer : pt.onBody ? body : g).add(grp); u.wheels.push({ pivot: grp, spin: spin, r: pt.wheel, baseY: pt.pos[1], front: !!pt.front && !pt.inSteer, rear: !pt.front && pt.pos[0] < 0, x: pt.pos[0], z: pt.pos[2] }); }
     });
     if (P.text && !lo) [1, -1].forEach(function (sd) { var m = label(P.text.t, P.text.bg, P.text.fg, P.text.w, P.text.h); m.position.set(P.text.x, P.text.y, P.text.z * sd); if (sd < 0) m.rotation.y = Math.PI; if (P.text.tilt) m.rotation.z = P.text.tilt * sd; body.add(m); });
     if (P.lights && !lo) { var w = P.lights.one ? 2.4 : 3.6, gl = new T.Mesh(GEO["glow" + w] || (GEO["glow" + w] = new T.PlaneGeometry(8, w)), MAT.glow || (MAT.glow = new T.MeshBasicMaterial({ map: glowTex(), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .55 }))); gl.rotation.x = -Math.PI / 2; gl.position.set(P.lights.x + 3.9, .09, 0); gl.visible = false; g.add(gl); u.glow = gl; }
@@ -341,7 +341,9 @@
     var st = typeof c.st === "number" && on === true ? c.st * .5 / (1 + as / 14) : as > .4 ? S.clamp(Math.atan(u.yr * (u.base || 1.5) / Math.max(2.5, as)) * (sp < 0 ? -1 : 1), -.5, .5) : 0; u.st = (u.st || 0) + (st - (u.st || 0)) * k;
     if (u.steer) u.steer.rotation.y = -u.st * (u.two ? .8 : 1);
     if (u.sw) { var swA = (typeof c.st === "number" && on === true ? c.st : S.clamp(u.st * 2, -1, 1)) * 1.57; u.sw.rotation.x = swA; if (u.anc) u.anc.wheelA = swA; } // about 90 degrees each way
-    for (i = 0; i < u.wheels.length; i++) { w = u.wheels[i]; if (!(c.lock && w.rear)) w.spin.rotation.z -= sp * dt / w.r; if (w.front) w.pivot.rotation.y = -u.st; }
+    // suspension visual feedback: each wheel moves up/down relative to the chassis as its corner compresses.
+    var spec2 = S.VEH[c.type], susH = spec2 && spec2.sus ? spec2.sus.height : 0.15;
+    for (i = 0; i < u.wheels.length; i++) { w = u.wheels[i]; var comp = c.wc ? clamp(c.wc[i] || 0, 0, 1) : 0; w.pivot.position.y = w.baseY + comp * susH; if (!(c.lock && w.rear)) w.spin.rotation.z -= sp * dt / w.r; if (w.front) w.pivot.rotation.y = -u.st; }
     if (on === true || c.lock) skid(m, c, u, dt, air);
     if (u.door) { if (c.doorT > 0) { c.doorT = Math.max(0, c.doorT - dt); var dT = .8 - c.doorT; u.door.rotation.y = S.clamp(Math.min(dT / .2, c.doorT / .25), 0, 1) * -1.05; } else if (u.door.rotation.y) u.door.rotation.y = 0; }
     if (u.crank) { u.crank.rotation.z -= sp * dt * 1.05; if (u.anc) u.anc.crankA = u.crank.rotation.z; }
@@ -672,7 +674,9 @@
     // two behind the okada rider, on the long bench: feet on the pegs, leaning in, hands on the person in front
     okada: [{ seat: [-.76, 1.0], foot: [-.48, .38, .2], grip: [-.36, 1.22, .2], lean: -.14, door: 0 }, { seat: [-1.08, 1.0], foot: [-.8, .4, .22], grip: [-.72, 1.22, .2], lean: -.1, door: 0 }],
     scooter: [{ seat: [-.7, .97], foot: [-.18, .24, .12], lean: -.02, door: 0 }],
-    plane: [], bike: [], skate: []
+    // the plane's cockpit: the driver up front [.82, 1.04] and a passenger behind, matching CABIN.plane (seat 1.04, roof 2.1).
+    plane: [{ seat: [.82, 1.04], side: 0, lean: .1, scale: .6, door: 0 }, { seat: [.3, 1.04], side: .35, lean: .1, scale: .6, door: 0 }],
+    bike: [], skate: []
   };
   SEATS.taxi = SEATS.car;
   V.SEATS = SEATS; V.CABIN = CABIN;

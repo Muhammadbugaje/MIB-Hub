@@ -287,7 +287,10 @@
       q.hL -= q.lean; q.hR -= q.lean; q.fwd = .92 * Math.sin(q.lean);
       /* a footfall is the leading foot at the front of its swing (ph = pi/2 + n pi): the "step" event, for footstep sounds and dust */
       var fl = Math.floor((r.ph - HP) / Math.PI); if (r.pf != null && fl !== r.pf && v > .5 && mode === "stand" && zz <= 0 && EV.step) emit("step", { o: o, foot: fl & 1 ? "R" : "L", speed: v, run: gt > 1.3, x: x, y: y }); r.pf = fl;
-      /* standing about: the weight settles on one leg for a few seconds, the other knee eases, then it moves across. Feet stay put. */
+      /* breathing: procedural chest movement when idle (chest rises/falls, weight shifts between legs) */
+      var breath = idle * Math.sin(t * 1.9 + s0) * .018; q.bend += breath; q.y += breath * .3;
+      q.hL += breath * .05; q.hR -= breath * .05;
+      q.eL += breath * .04; q.eR -= breath * .04;
       if (idle > .01) { var wsh = clamp(Math.sin(t * .21 + s0 * 1.9) * 2.4, -1, 1) * idle, wl = Math.max(0, wsh), wr = Math.max(0, -wsh); q.roll += wsh * .03; q.twist += wsh * .035; q.y -= (wl + wr) * .008; q.hL += wl * .07; q.kL -= wl * .15; q.fL += wl * .08; q.hR += wr * .07; q.kR -= wr * .15; q.fR += wr * .08; }
       /* turning on the spot: small steps instead of skating round on planted feet */
       if (near && mode === "stand" && v < .5 && Math.abs(r.av) > .9) { var ts = clamp((Math.abs(r.av) - .9) / 1.5, 0, 1) * (1 - v / .5); r.tph = (r.tph || 0) + Math.min(4, Math.abs(r.av)) * dt * 2.4; var tsn = Math.sin(r.tph); q.hL += tsn * .2 * ts; q.hR -= tsn * .2 * ts; q.kL -= Math.max(0, Math.cos(r.tph)) * .45 * ts; q.kR -= Math.max(0, -Math.cos(r.tph)) * .45 * ts; q.y += Math.abs(Math.cos(r.tph)) * .01 * ts; }
@@ -344,6 +347,16 @@
       if (hk > 0 || bk > 0) { var rel = hk >= bk ? wrap((o.hitA == null ? r.a : o.hitA) - r.a) : wrap((o.bumpA == null ? r.a : o.bumpA) - r.a), s = Math.max(hk, bk), sw = Math.sin(s * Math.PI * .5), cx = Math.cos(rel), sz = Math.sin(rel);
         q.fwd -= cx * .2 * sw; q.side -= sz * .2 * sw; q.lean += cx * .5 * sw; q.roll -= sz * .45 * sw; q.bend += cx * .25 * sw; q.nod += cx * .45 * sw; q.twist += sz * .5 * sw; q.y -= .07 * sw;
         q.xL += .9 * sw; q.xR += .9 * sw; q.sL += -cx * .7 * sw; q.sR += -cx * .7 * sw; q.eL += .5 * sw; q.eR += .5 * sw; q.kL -= .3 * sw; q.kR -= .3 * sw; q.hL += cx * .3 * sw; q.hR -= cx * .15 * sw; }
+      /* hit reaction: flinch direction based on hit angle */
+      if (st.hit) { var hv = clamp((o.hitT == null ? .35 : o.hitT) / .35, 0, 1), ha = wrap((o.hitA == null ? r.a : o.hitA) - r.a), hs = Math.sin(hv * Math.PI * .5);
+        q.fwd -= Math.cos(ha) * .18 * hs; q.side -= Math.sin(ha) * .18 * hs; q.lean += Math.cos(ha) * .35 * hs; q.roll -= Math.sin(ha) * .35 * hs; q.bend += Math.cos(ha) * .15 * hs; q.nod += Math.cos(ha) * .25 * hs; q.xL += .8 * hs; q.xR += .8 * hs; q.kL -= .25 * hs; q.kR -= .25 * hs; }
+      /* dodge: low, quick roll away from the attack */
+      if (st.dodge) { var dv = clamp((o.dodgeT == null ? 0.35 : o.dodgeT) / 0.35, 0, 1), ds = Math.sin(dv * Math.PI * .5);
+        q.lean -= .6 * ds; q.bend -= .4 * ds; q.y -= .15 * ds; q.hL += .5 * ds; q.hR += .5 * ds; q.kL -= .9 * ds; q.kR -= .9 * ds; q.sL = -1.2 * ds; q.sR = -1.2 * ds; q.xL += .6 * ds; q.xR += .6 * ds; }
+      /* parry: arms crossed up tight to deflect */
+      if (st.parry) mix({ sL: 1.3, eL: 2.2, xL: .35, sR: 1.3, eR: 2.2, xR: .35, lean: -.05, nod: .15, hL: .4, kL: -.5, hR: -.35, kR: -.45, y: -.06 }, .85);
+      /* ko: lying still after being knocked out */
+      if (st.ko) { q.lean = 1.5; q.bend = 0; q.roll = 0; q.twist = .06; q.side = 0; q.hL = .42; q.kL = -.85; q.fL = -1.0; q.hR = .05; q.kR = -.12; q.fR = -.35; q.sL = .05; q.sR = -.05; q.xL = .85; q.xR = .65; q.eL = .45; q.eR = .25; q.nod = .8; q.look = .35; q.fwd = 0; q.y = -.77; }
       /* flat out */
       /* guard up, hands up, phone out, brushing the dust off */
       var bl = ease("block", o.block ? 1 : 0, 30); if (bl > .01) mix({ sL: 1.15, eL: 2.05, xL: .3, sR: 1.15, eR: 2.05, xR: .3, lean: -.06, nod: .12, hL: .3, kL: -.4, hR: -.25, kR: -.3, y: -.05 }, bl);
