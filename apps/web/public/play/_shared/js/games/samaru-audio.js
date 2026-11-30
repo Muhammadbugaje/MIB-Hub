@@ -8,8 +8,8 @@
   "use strict";
   var Z = window.SamaruGame, S = window.SamaruSim; if (!Z) return;
   var A = Z.audio = { on: false, amb: false, engines: false, hint: "", stepD: 0, wasZ: 0, wasFall: 0, eng: null, engType: "", wind: null, siren: null, near: {}, loops: {}, prevSp: 0, scr: null, t: 0 };
-  var ENG = { car: "eng_car", sport: "eng_sport", okada: "eng_okada", scooter: "eng_scooter", keke: "eng_keke", plane: "eng_plane", bike: "bike_tick", skate: "skate_roll", taxi: "eng_car", pickup: "eng_car", bus: "eng_car" };
-  var HORN = { car: "horn_car", sport: "horn_sport", okada: "horn_okada", scooter: "horn_scooter", keke: "horn_keke", bike: "horn_bike", skate: "horn_skate", plane: "horn_bus", bus: "horn_bus" };
+  var ENG = { car: "eng_car", van: "eng_van", truck: "eng_truck", motorcycle: "eng_motorcycle", sport: "eng_sport", okada: "eng_okada", scooter: "eng_scooter", keke: "eng_keke", plane: "eng_plane", bike: "bike_tick", skate: "skate_roll", taxi: "eng_car", pickup: "eng_truck", bus: "eng_car" };
+  var HORN = { car: "horn_car", van: "horn_van", truck: "horn_truck", motorcycle: "horn_motorcycle", sport: "horn_sport", okada: "horn_okada", scooter: "horn_scooter", keke: "horn_keke", bike: "horn_bike", skate: "horn_skate", plane: "horn_bus", bus: "horn_bus" };
   function X() { var a = window.Arcade && window.Arcade.Audio; return a && a.man ? a : null; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function playing() { return Z.mode === "play" && Z.api && !Z.api.overlayOpen(); }

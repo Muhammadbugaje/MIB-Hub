@@ -23,9 +23,12 @@
     keke: { name: "Keke", lvl: 4, max: 14, acc: 5, turn: 1.9, grip: 8, len: 2.8, wid: 1.4, rent: 150, seats: 3, rpmBase: 115, rpmPerMps: 3.5, sus: { stiffness: 0.6, damp: 1.1, height: 0.20 } },
     car: { name: "Saloon car", lvl: 5, max: 28, acc: 7.5, turn: 1.8, grip: 7, pwr: .35, len: 4.4, wid: 1.9, rent: 300, seats: 4, rpmBase: 70, rpmPerMps: 3, sus: { stiffness: 0.8, damp: 1.4, height: 0.18 } },
     sport: { name: "Sports car", lvl: 8, max: 40, acc: 12, turn: 1.9, grip: 6, pwr: .62, len: 4.5, wid: 2.0, rent: 800, seats: 1, rpmBase: 85, rpmPerMps: 5, sus: { stiffness: 1.4, damp: 1.9, height: 0.10 } },
+    van: { name: "Van", lvl: 6, max: 24, acc: 6.5, turn: 1.7, grip: 6, len: 4.6, wid: 2.1, rent: 450, seats: 5, effort: .2, rpmBase: 75, rpmPerMps: 3.2, pwr: .28, sus: { stiffness: 0.5, damp: 1.2, height: 0.22 } },
+    truck: { name: "Pickup", lvl: 9, max: 22, acc: 6, turn: 1.6, grip: 7, len: 4.8, wid: 2.0, rent: 600, seats: 2, effort: .22, rpmBase: 65, rpmPerMps: 2.8, pwr: .35, sus: { stiffness: 0.4, damp: 1.0, height: 0.28 } },
+    motorcycle: { two: 1, name: "Motorcycle", lvl: 7, max: 30, acc: 11, turn: 2.0, grip: 5, len: 2.1, wid: .7, rent: 400, seats: 1, effort: .16, rpmBase: 90, rpmPerMps: 4.8, pwr: .5, sus: { stiffness: 1.2, damp: 1.7, height: 0.14 } },
     plane: { name: "Light aircraft", lvl: 10, max: 62, acc: 9, turn: 1.15, grip: 4, len: 7.5, wid: 9.5, rent: 2500, takeoff: 27, seats: 1, rpmBase: 90, rpmPerMps: 3.5, sus: { stiffness: 0.5, damp: 1.0, height: 0.25 } }
   };
-  S.VEH_ORDER = ["skate", "bike", "scooter", "okada", "keke", "car", "sport", "plane"];
+  S.VEH_ORDER = ["skate", "bike", "scooter", "okada", "keke", "car", "van", "motorcycle", "sport", "truck", "plane"];
   // Per-surface tire grip: road 1.0, dirt 0.7, grass 0.5, water 0.3. Wet multiplies grip by 0.65.
   S.SURFACE = { road: 1.0, dirt: 0.7, grass: 0.5, water: 0.3 };
   S.wet = 1; // 1 dry, set to .65 when it is raining / the road is wet
@@ -596,6 +599,9 @@
     { id: "car", label: "Saloon car", text: "A saloon car appears beside you." },
     { id: "sport", label: "Sports car", text: "A sports car appears beside you." },
     { id: "plane", label: "Aircraft", text: "A light aircraft appears. Find a straight road." },
+    { id: "van", label: "Van", text: "A van appears beside you." },
+    { id: "truck", label: "Pickup", text: "A pickup truck appears beside you." },
+    { id: "motorcycle", label: "Motorcycle", text: "A motorcycle appears beside you." },
     { id: "noon", label: "Morning (07:00)", text: "It is 07:00." },
     { id: "midday", label: "Midday (13:00)", text: "It is 13:00." },
     { id: "dusk", label: "Sunset (18:30)", text: "It is 18:30. Sunset." },
@@ -629,6 +635,9 @@
     { id: "car", typed: "b3ed596bc5f637cd787df64e071baa34f9162ace7f62528206e925c9bb376670", dial: "8012af30dbcbc45a01a7cda969131b55397d340fba883b00c3816fe8f230eaac" },
     { id: "sport", typed: "486359f6e61fb3c238c5819cf30a9f880606898c1d0372992bad25a7a632e6dc", dial: "bd75d6e2d41fff1fde6ed6042453da30e3cb944366a9a0004d69fcdf9ae3c10a" },
     { id: "plane", typed: "aec96d36718a8f9d98c1c93b13b4f25e9b454613e112ebc4b8fe27cb1dcbdb76", dial: "a3ce293d20c0843a95c30cf7443cfdcf973b52bebd4abf7dd87b8d3e8af988ab" },
+    { id: "van", typed: "aaf90f3c0611677e57c6b9b6dcc83cb7627fefea1cd61f6a6938252e5ab8530c", dial: "aaf90f3c0611677e57c6b9b6dcc83cb7627fefea1cd61f6a6938252e5ab8530c" },
+    { id: "truck", typed: "d6b06035ed5b27828167081e293f382e7fe791b33a7ecbdd28452725346279e8", dial: "d6b06035ed5b27828167081e293f382e7fe791b33a7ecbdd28452725346279e8" },
+    { id: "motorcycle", typed: "21faf5756dec1b43ccf5121b5cdfb81db62856da77d06fb370277573e8ef71c8", dial: "21faf5756dec1b43ccf5121b5cdfb81db62856da77d06fb370277573e8ef71c8" },
     { id: "noon", typed: "1a6bef109879a1cb4d2dcea81c80fe9fdad7651b02b70f0b2c1160f2704b4381", dial: "a90a88a342edc47fc957c8c1beda632982aad3fbcefe4c22e4bc63ff47ae702d" },
     { id: "midday", typed: "0f51a4fafd9b98d6d95a709bc9e162c2c82a8ac2d5e0a690748b9e479ee1b932", dial: "2bdfb48c565b7beedb00e28ab92e69bbc55f07fec8183c6d6b288f2c7fc8f89a" },
     { id: "dusk", typed: "948e3d81e58447a4300b2c50f9389f83861dd060fb3e5950d9418554462790e9", dial: "1c7afec85946047e1dcdcd995b7e7c9f7eb1bbe4eecea6e056488a5edab3dcc0" },

@@ -17,7 +17,7 @@
   var WEAPON = { fist: { mult: 1.0, reach: 2.2, stun: 0 }, bat: { mult: 1.6, reach: 2.6, stun: 0.25 }, stick: { mult: 1.2, reach: 2.4, stun: 0.10 }, shovel: { mult: 2.0, reach: 2.8, stun: 0.40 } };
   var curW = "fist";
   var SKINS = ["#7a4a2b", "#8a5633", "#5e3a22", "#94603a", "#6b4226", "#a06a42", "#4f301c", "#85532f", "#c48f65", "#d6a67c"], HAIRS = ["low", "fade", "afro", "braids", "hijab", "cap", "locs", "puff", "coily"], TOPS = ["#1f8a5b", "#f1e9ff", "#d9482b", "#fde68a", "#f59e0b", "#e11d74", "#e2e8f0", "#2563eb", "#22d3ee", "#84cc16", "#a855f7", "#fb923c", "#0ea5e9", "#f8fafc", "#ef4444"], PANTS = ["#1f2937", "#1e3a5f", "#3b2f2f", "#374151", "#26324a", "#4b5563", "#6b7280", "#9ca3af", "#f3f4f6", "#111827"], HIJ = ["#7c3aed", "#0e7490", "#be123c", "#0f766e", "#f59e0b", "#1d4ed8", "#111827"], MODES = ["tee", "tee", "kaftan", "ankara", "jersey"];
-  var VCOL = { skate: "#f97316", bike: "#2563eb", scooter: "#10b981", okada: "#dc2626", keke: "#facc15", car: "#e5e7eb", sport: "#ef4444", plane: "#f59e0b" };
+  var VCOL = { skate: "#f97316", bike: "#2563eb", scooter: "#10b981", okada: "#dc2626", keke: "#facc15", car: "#e5e7eb", van: "#f472b6", motorcycle: "#7c3aed", sport: "#ef4444", truck: "#111827", plane: "#f59e0b" };
   function pick(a) { return a[Math.floor(rnd() * a.length)]; }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function look(seed) {
@@ -260,7 +260,7 @@
   Z.cheat = function (c) {
     if (!c || !P) return; if (c.id === "missions") { api.sound.sfx("special"); if (Z.ui.missions) Z.ui.missions(); return; }
     S.applyCheat(P, c.id); api.sound.sfx("special"); api.flash("#fde047", .25); api.banner("CHEAT", { size: 60, col: "#f0abfc", edge: "#581c87", sub: c.text, dur: 2.4, y: 150 });
-    var spawn = { skate: 1, okada: 1, keke: 1, car: 1, sport: 1, plane: 1 }[c.id];
+    var spawn = { skate: 1, okada: 1, keke: 1, car: 1, van: 1, motorcycle: 1, sport: 1, truck: 1, plane: 1 }[c.id];
     if (spawn) { var f = S.push(W, me.x + Math.cos(me.a + 1.2) * 3.5, me.y + Math.sin(me.a + 1.2) * 3.5, 1.2); Z.cars.push({ id: Z.cars.length, type: c.id, x: f.x, y: f.y, a: me.a, vx: 0, vy: 0, speed: 0, col: VCOL[c.id], hx: f.x, hy: f.y, ha: me.a, free: true }); }
     if (c.id === "nepa") { P.flags.nepa = 1; P.flags.light = 0; } if (c.id === "light") { P.flags.nepa = 0; P.flags.light = P.day; Z.foes = Z.foes.filter(function (f) { if (f.k === "shade" && !f.quest) { api.burst(Z.px(f.x, f.y), Z.py(f.x, f.y), "#c4b5fd", 10); return false; } return true; }); }
     if (c.id === "calm" || c.id === "calloff") { Z.guards.length = 0; if (Z.callOff) Z.callOff(); }
@@ -682,7 +682,7 @@
 
   function trafficStep(dt) {
     var target = Math.round((Z.blackout ? 3 : S.darkness(P.time) > .6 ? 5 : 11) * (Z.opt ? Z.opt("traffic", 1) : 1)), i, far = 480 / cam.s + 20;
-    if (Z.traffic.length < target && !Z.race) { var q = S.randomRoadPoint(W, rnd, true, me, 320); if (q && (Z.brawl ? Z.brawl.okSpawn(q, 265, far) : unseen(q, far, 150, 60))) { var ty = pick(["okada", "okada", "keke", "keke", "car", "car", "car", "scooter"]), w0 = S.wanderStart(W, rnd, q, true); S.wanderStep(W, w0, 0, rnd, q.r.w * .23); q.x = w0.x; q.y = w0.y; q.a = w0.a; if ((!Z.brawl || Z.brawl.okSpawn(q, 265, far)) && !Z.traffic.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 14; }) && !Z.cars.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 6; })) Z.traffic.push({ w: w0, type: ty, col: ty === "car" ? pick(["#e5e7eb", "#1d4ed8", "#16a34a", "#9ca3af", "#111827", "#b45309"]) : VCOL[ty], sp: Math.min(S.VEH[ty].max * .5, 6 + rnd() * 5), v: 0, x: q.x, y: q.y, a: q.a, pri: (Z.carSeq = (Z.carSeq || 0) + 1), look: look(Math.floor(rnd() * 1e6)) }); } }
+    if (Z.traffic.length < target && !Z.race) { var q = S.randomRoadPoint(W, rnd, true, me, 320); if (q && (Z.brawl ? Z.brawl.okSpawn(q, 265, far) : unseen(q, far, 150, 60))) { var ty = pick(["okada", "okada", "keke", "keke", "car", "car", "car", "scooter", "van", "motorcycle", "truck"]), w0 = S.wanderStart(W, rnd, q, true); S.wanderStep(W, w0, 0, rnd, q.r.w * .23); q.x = w0.x; q.y = w0.y; q.a = w0.a; if ((!Z.brawl || Z.brawl.okSpawn(q, 265, far)) && !Z.traffic.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 14; }) && !Z.cars.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 6; })) Z.traffic.push({ w: w0, type: ty, col: ty === "car" ? pick(["#e5e7eb", "#1d4ed8", "#16a34a", "#9ca3af", "#111827", "#b45309"]) : VCOL[ty], sp: Math.min(S.VEH[ty].max * .5, 6 + rnd() * 5), v: 0, x: q.x, y: q.y, a: q.a, pri: (Z.carSeq = (Z.carSeq || 0) + 1), look: look(Math.floor(rnd() * 1e6)) }); } }
     var blockers = [Z.traffic, Z.cars, Z.peds, Z.guards, me.alt < .05 ? [me.veh || me] : []];
     for (i = Z.traffic.length - 1; i >= 0; i--) {
       var t = Z.traffic[i], d = dist(t, me); if (d > 360) { Z.traffic.splice(i, 1); continue; } if (Z.veh && Z.veh.stunned && Z.veh.stunned(t, dt)) continue; if (t.city && Z.city && Z.city.car(t, dt)) continue;

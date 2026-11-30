@@ -756,6 +756,28 @@
     "lazy": 1,
     "loop": 1
    },
+   "amb_market": {
+    "bus": "ambience",
+    "f": [
+     "fslg3/crops_1",
+     "fslg3/crops_2",
+     "fslg3/rustle_1"
+    ],
+    "g": 0.25,
+    "lazy": 1,
+    "loop": 1
+   },
+   "amb_dorm": {
+    "bus": "ambience",
+    "f": [
+     "fslg/cloth_1",
+     "fslg/cloth_2",
+     "fslg/cloth_3"
+    ],
+    "g": 0.2,
+    "lazy": 1,
+    "loop": 1
+   },
    "bike_tick": {
     "bus": "vehicles",
     "f": [
@@ -1001,6 +1023,33 @@
     "lazy": 1,
     "loop": 1
    },
+   "eng_van": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/eng_car"
+    ],
+    "g": 0.55,
+    "lazy": 1,
+    "loop": 1
+   },
+   "eng_truck": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/eng_car"
+    ],
+    "g": 0.65,
+    "lazy": 1,
+    "loop": 1
+   },
+   "eng_motorcycle": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/eng_moto"
+    ],
+    "g": 0.5,
+    "lazy": 1,
+    "loop": 1
+   },
    "eng_keke": {
     "bus": "vehicles",
     "f": [
@@ -1028,6 +1077,122 @@
     "g": 0.5,
     "lazy": 1,
     "loop": 1
+   },
+   "ped_chat": {
+    "bus": "world",
+    "f": [
+     "fslg/slap_1",
+     "fslg/slap_2",
+     "fslg/slap_3"
+    ],
+    "g": 0.4,
+    "lazy": 1,
+    "p": 0.1,
+    "max": 2
+   },
+   "ped_laugh": {
+    "bus": "world",
+    "f": [
+     "fslg/cloth_1",
+     "fslg/cloth_2",
+     "fslg/cloth_3"
+    ],
+    "g": 0.45,
+    "lazy": 1,
+    "p": 0.08,
+    "max": 2
+   },
+   "class_chatter": {
+    "bus": "world",
+    "f": [
+     "fslg3/crops_1",
+     "fslg3/crops_2"
+    ],
+    "g": 0.3,
+    "lazy": 1,
+    "loop": 1,
+    "max": 3
+   },
+   "locker_slam": {
+    "bus": "impacts",
+    "f": [
+     "core/thud_1",
+     "core/thud_2",
+     "core/thud_3"
+    ],
+    "g": 0.9,
+    "lazy": 1,
+    "p": 0.08
+   },
+   "bell_ring": {
+    "bus": "world",
+    "f": [
+     "core/bell_1",
+     "core/bell_2"
+    ],
+    "g": 0.7,
+    "lazy": 1,
+    "p": 0.04
+   },
+   "step_gravel": {
+    "bus": "feet",
+    "f": [
+     "core/wood_1",
+     "core/wood_2",
+     "core/wood_3"
+    ],
+    "g": 0.5,
+    "max": 3,
+    "p": 0.1
+   },
+   "step_tile": {
+    "bus": "feet",
+    "f": [
+     "core/glass_1",
+     "core/glass_2",
+     "core/glass_3"
+    ],
+    "g": 0.55,
+    "max": 3,
+    "p": 0.1
+   },
+   "menu_open": {
+    "bus": "ui",
+    "f": [
+     "core/confirm_1",
+     "core/confirm_2"
+    ],
+    "g": 0.8,
+    "p": 0.08
+   },
+   "menu_close": {
+    "bus": "ui",
+    "f": [
+     "core/back_1",
+     "core/back_2"
+    ],
+    "g": 0.8,
+    "p": 0.08
+   },
+   "toggle_on": {
+    "bus": "ui",
+    "f": [
+     "core/toggle_1",
+     "core/toggle_2",
+     "core/toggle_3"
+    ],
+    "g": 0.7,
+    "p": 0.06
+   },
+   "toggle_off": {
+    "bus": "ui",
+    "f": [
+     "core/error_1",
+     "core/error_2",
+     "core/error_3"
+    ],
+    "g": 0.6,
+    "p": 0.06
    },
    "eng_scooter": {
     "bus": "vehicles",
@@ -1173,6 +1338,40 @@
     "lazy": 1,
     "max": 2,
     "p": 0.02
+   },
+   "horn_van": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/horn_car_1",
+     "fslg/horn_car_2"
+    ],
+    "g": 0.85,
+    "lazy": 1,
+    "max": 2,
+    "p": 0.02
+   },
+   "horn_truck": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/horn_car_1",
+     "fslg/horn_car_2"
+    ],
+    "g": 0.95,
+    "lazy": 1,
+    "max": 2,
+    "p": 0.02,
+    "r": 0.8
+   },
+   "horn_motorcycle": {
+    "bus": "vehicles",
+    "f": [
+     "fslg/horn_bike"
+    ],
+    "g": 0.7,
+    "lazy": 1,
+    "max": 2,
+    "p": 0.03,
+    "r": 1.4
    },
    "horn_keke": {
     "bus": "vehicles",

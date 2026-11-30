@@ -9,7 +9,7 @@
   // the driver's seat and the ceiling over it, per closed machine (metres, machine space). The head-clearance rule
   // (docs/MASTER_GAME_GUIDE.md 11.2) is checked against this table by games/tests/test_samaru_crash.py.
   var CABIN = { car: { seat: .42, roof: 1.27, scale: .68 }, sport: { seat: .31, roof: .98, scale: .54 }, pickup: { seat: .5, roof: 1.5, scale: .72 }, bus: { seat: .78, roof: 2.04, scale: .8 }, keke: { seat: .76, roof: 1.7, roofBack: 1.74, scale: .78 }, plane: { seat: 1.04, roof: 2.1, scale: .6 } }; CABIN.taxi = CABIN.car; // the plane's roof is the canopy under the wing
-  var V = Z.veh = { kinds: ["skate", "bike", "scooter", "okada", "keke", "car", "sport", "plane", "taxi", "pickup", "bus"] };
+  var V = Z.veh = { kinds: ["skate", "bike", "scooter", "okada", "keke", "car", "van", "taxi", "pickup", "truck", "motorcycle", "sport", "bus", "plane"] };
 
   function boot(three, R) {
     lo = !!R && R.quality === "low";
@@ -179,6 +179,151 @@
     return P;
   }
 
+  /* ---------- van ---------- */
+  function vanProto() {
+    var sp = S.VEH.van, L = sp.len, W = sp.wid, h = L / 2, b = new Bag(), P = { parts: [], len: L, wid: W, motor: true }, gc = .28, r = .37, tw = .26, ax = L * .31, zs = W / 2 + .004, bw = W;
+    function lower(t) { return path([[-h + .14, gc]].concat(arch(-ax, r, gc), arch(ax, r, gc), [[h - .14, gc]], t, [[-h, gc, -h + .14, gc]])); }
+    var belt = .95, top = [[h, gc, h, .62], [h, belt], [-h, belt], [-h, .62]];
+    var cab = 1, cw = W * .82, cz;
+    var roof = [[.2, 1.45], [-.2, 1.48, -.5, 1.46], [-1.2, 1.46], [-1.4, 1.48, -1.42, 1.52], [-1.42, 1.55], [-1.3, 1.58], [-.2, 1.58], [.0, 1.56, .3, 1.52]];
+    var pil = [[1.0, .62, .4, 1.42], [-.95, .62, -.95, 1.48], [-1.35, 1.42, -1.55, .72]];
+    var int = { seat: .2, dash: .85 };
+    b.add("paint", ext("vanbody", lower(top), bw, .08));
+    b.add("dark", rbox(L * .78, .26, W * .7, .04), 0, gc + .17, 0); // floor pan
+    if (cab) { cz = cw / 2 + .004;
+      b.add("paint2", ext("vanroof", path(roof), cw, .05)); pil.forEach(function (q) { b.tubes("paint2", [q[0], q[1], cw / 2 - .04], [q[2], q[3], cw / 2 - .05], .04); });
+      var sx0 = int.seat, sy0 = belt - .1;
+      b.pair("seat", rbox(.13, .52, .44, .05), sx0 - .3, sy0 + .22, W * .21, 0, 0, .12);
+      b.pair("seat", rbox(.1, .16, .26, .04), sx0 - .34, sy0 + .58, W * .21);
+      b.add("seat", rbox(.14, .46, cw * .86, .05), -1.1, sy0 + .2, 0, 0, 0, .14); // rear bench (seats 5)
+      b.add("dark", rbox(.3, .14, cw * .9, .05), int.dash, belt + .02, 0);
+      var wk = qk("swh"), swb = new Bag();
+      swb.add("dark", GEO[wk] || (GEO[wk] = new T.TorusGeometry(.15, .022, 5, lo ? 8 : 14)), 0, 0, 0, 0, Math.PI / 2, 0);
+      swb.add("dark", bx(.02, .26, .03), 0, 0, 0);
+      P.parts.push({ sw: true, geos: swb.geos(), pos: [int.dash - .2, belt + .16, -W * .21] });
+      b.tube("dark", [int.dash - .2, belt + .16, -W * .21], [int.dash, belt + .04, -W * .21], .02); }
+    // sliding door seam on each side
+    b.rect("dark", -ax + r + .12, gc + .01, ax - r - .12, gc + .1, zs);
+    b.rect("chrome", -.42, belt - .17, -.26, belt - .14, zs + .002);
+    b.rect("chrome", -h + .5, belt - .08, h - .6, belt - .06, zs + .001);
+    // nose and tail
+    var ny = .62, hy = .74, ty = .8;
+    b.add("dark", rbox(.1, .17, W * .46, .03), h - .03, ny - .08, 0); for (var s = 0; s < 3; s++) b.add("chrome", rbox(.02, .014, W * .42, .005), h + .022, ny - .13 + s * .05, 0);
+    b.add("dark", rbox(.16, .15, W * .98, .05), h - .05, gc + .11, 0); b.add("dark", rbox(.16, .15, W * .98, .05), -h + .05, gc + .11, 0);
+    b.pair("head", rbox(.1, .14, .38, .03), h - .055, hy, W * .32); b.pair("amber", rbox(.06, .05, .12, .02), h - .05, hy - .13, W * .4);
+    b.pair("tail", rbox(.09, .11, .36, .03), -h + .035, ty, W * .34); b.add("white", rbox(.02, .11, .42, .008), h + .028, gc + .12, 0); b.add("white", rbox(.02, .11, .42, .008), -h - .028, gc + .12, 0);
+    b.tube("chrome", [-h + .25, gc + .03, W * .28], [-h - .04, gc + .03, W * .28], .035);
+    // roof rack
+    b.tube("dark", [-.4, 1.6, W * .42], [-.4, 1.6, -W * .42], .012); b.tube("dark", [.2, 1.6, W * .42], [.2, 1.6, -W * .42], .012); b.tube("dark", [-.4, 1.6, W * .42], [.2, 1.6, W * .42], .012); b.tube("dark", [-.4, 1.6, -W * .42], [.2, 1.6, -W * .42], .012);
+    // windows
+    b.side("gls", [[.9, .98], [.4, 1.42], [-.4, 1.46], [-.95, .98]], cz); b.pane("gls", 1.0, .94, .42, 1.44, cw * .4, cw * .38); b.pane("gls", -1.05, 1.42, -1.42, .98, cw * .36, cw * .34);
+    // wheel fenders
+    var fd = tw * 1.5, fz = W / 2 - tw / 2 + .025, fy = gc + r * .55;
+    b.pair("paint", rbox(.7, r * 1.05, fd, .03), ax, fy, fz); b.pair("paint", rbox(.7, r * 1.05, fd, .03), -ax, fy, fz);
+    P.parts.push({ body: true, geos: b.geos() });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { wheel(P, ax * q[0], r, (W / 2 - tw / 2 + .03) * q[1], r, tw, "car", { front: q[0] > 0 }); });
+    P.base = ax * 2; P.lights = { x: h, y: hy }; P.motor = true;
+    P.anc = { roof: 1.55, seat: [.18, .5], side: -.42, scale: .78, grip: [.68, 1.1, .15], foot: [.85, .45, .1], lean: .1, pillion: { seat: [.18, .5], side: .42, lean: .1 } };
+    P.anc.door = W / 2 + .7;
+    var dA = .8, dB = -.14, dy0 = gc + .16, dy1 = belt - .07, db = new Bag();
+    db.add("paint", rbox(dA - dB - .03, dy1 - dy0, .03, .012), -(dA - dB) / 2, (dy1 - dy0) / 2, 0);
+    db.add("chrome", rbox(.16, .03, .02, .008), -(dA - dB) + .2, dy1 - dy0 - .1, -.02);
+    P.parts.push({ door: true, geos: db.geos(), pos: [dA, dy0, -(W / 2 + .012)] });
+    return P;
+  }
+
+  /* ---------- pickup truck ---------- */
+  function truckProto() {
+    var sp = S.VEH.truck, L = sp.len, W = sp.wid, h = L / 2, b = new Bag(), P = { parts: [], len: L, wid: W, motor: true }, gc = .3, r = .37, tw = .26, ax = L * .31, zs = W / 2 + .004, bw = W;
+    function lower(t) { return path([[-h + .14, gc]].concat(arch(-ax, r, gc), arch(ax, r, gc), [[h - .14, gc]], t, [[-h, gc, -h + .14, gc]])); }
+    var belt = .98, top = [[h, gc, h, .64], [h, belt], [h - 1.6, belt], [h - 1.6, .64]];
+    var cab = 1, cw = W * .82, cz;
+    var roof = [[.2, 1.5], [-.1, 1.56, -.4, 1.54], [-1.0, 1.54], [-1.15, 1.56, -1.18, 1.62], [-1.18, 1.66], [-1.0, 1.68], [-.2, 1.68], [.0, 1.64, .3, 1.58]];
+    var pil = [[1.0, .64, .4, 1.48], [-.9, .64, -.9, 1.5], [-1.25, 1.46, -1.5, .74]];
+    var int = { seat: .2, dash: .85 };
+    b.add("paint", ext("truckbody", lower(top), bw, .08));
+    b.add("dark", rbox(L * .78, .26, W * .7, .04), 0, gc + .17, 0); // floor pan
+    if (cab) { cz = cw / 2 + .004;
+      b.add("paint2", ext("truckroof", path(roof), cw, .05)); pil.forEach(function (q) { b.tubes("paint2", [q[0], q[1], cw / 2 - .04], [q[2], q[3], cw / 2 - .05], .04); });
+      var sx0 = int.seat, sy0 = belt - .1;
+      b.pair("seat", rbox(.13, .52, .44, .05), sx0 - .3, sy0 + .22, W * .21, 0, 0, .12);
+      b.pair("seat", rbox(.1, .16, .26, .04), sx0 - .34, sy0 + .58, W * .21);
+      b.add("dark", rbox(.3, .14, cw * .9, .05), int.dash, belt + .02, 0);
+      var wk = qk("swh"), swb = new Bag();
+      swb.add("dark", GEO[wk] || (GEO[wk] = new T.TorusGeometry(.15, .022, 5, lo ? 8 : 14)), 0, 0, 0, 0, Math.PI / 2, 0);
+      swb.add("dark", bx(.02, .26, .03), 0, 0, 0);
+      P.parts.push({ sw: true, geos: swb.geos(), pos: [int.dash - .2, belt + .16, -W * .21] });
+      b.tube("dark", [int.dash - .2, belt + .16, -W * .21], [int.dash, belt + .04, -W * .21], .02); }
+    // open pickup bed behind the cab
+    b.add("paint", rbox(1.5, .42, W * .8, .03), h - 1.7, belt + .28, 0); // bed floor
+    b.add("paint", rbox(.06, .5, W * .8, .03), h - .28, belt + .28, 0); // cab rear
+    b.add("paint", rbox(1.4, .06, W * .76, .02), h - 1.66, belt + .72, 0); // bed sides
+    b.add("paint", rbox(1.4, .06, W * .76, .02), h - 1.66, belt + .72, W * .4 - .03);
+    b.add("paint", rbox(1.4, .06, W * .76, .02), h - 1.66, belt + .72, -W * .4 + .03);
+    b.tube("chrome", [h - 1.55, belt + .72, W * .38], [h - .3, belt + .72, W * .38], .012); // bed rail
+    b.tube("chrome", [h - 1.55, belt + .72, -W * .38], [h - .3, belt + .72, -W * .38], .012);
+    b.tube("chrome", [h - 1.55, belt + .72, W * .38], [h - 1.55, belt + .72, -W * .38], .012);
+    b.tube("chrome", [h - .3, belt + .72, W * .38], [h - .3, belt + .72, -W * .38], .012);
+    // nose and tail
+    var ny = .64, hy = .76, ty = .82;
+    b.add("dark", rbox(.1, .17, W * .46, .03), h - .03, ny - .08, 0); for (var s = 0; s < 3; s++) b.add("chrome", rbox(.02, .014, W * .42, .005), h + .022, ny - .13 + s * .05, 0);
+    b.add("dark", rbox(.16, .15, W * .98, .05), h - .05, gc + .11, 0); b.add("dark", rbox(.16, .15, W * .98, .05), -h + .05, gc + .11, 0);
+    b.pair("head", rbox(.1, .14, .38, .03), h - .055, hy, W * .32); b.pair("amber", rbox(.06, .05, .12, .02), h - .05, hy - .13, W * .4);
+    b.pair("tail", rbox(.09, .11, .36, .03), -h + .035, ty, W * .34); b.add("white", rbox(.02, .11, .42, .008), h + .028, gc + .12, 0); b.add("white", rbox(.02, .11, .42, .008), -h - .028, gc + .12, 0);
+    b.tube("chrome", [-h + .25, gc + .03, W * .28], [-h - .04, gc + .03, W * .28], .035);
+    // windows
+    b.side("gls", [[.9, 1.0], [.4, 1.46], [-.4, 1.5], [-.95, 1.0]], cz); b.pane("gls", 1.0, .96, .42, 1.48, cw * .4, cw * .38); b.pane("gls", -1.05, 1.46, -1.42, 1.0, cw * .36, cw * .34);
+    // wheel fenders (higher stance)
+    var fd = tw * 1.5, fz = W / 2 - tw / 2 + .025, fy = gc + r * .6;
+    b.pair("paint", rbox(.7, r * 1.1, fd, .03), ax, fy, fz); b.pair("paint", rbox(.7, r * 1.1, fd, .03), -ax, fy, fz);
+    P.parts.push({ body: true, geos: b.geos() });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { wheel(P, ax * q[0], r, (W / 2 - tw / 2 + .03) * q[1], r, tw, "car", { front: q[0] > 0 }); });
+    P.base = ax * 2; P.lights = { x: h, y: hy }; P.motor = true;
+    P.anc = { roof: 1.66, seat: [.18, .5], side: -.42, scale: .78, grip: [.68, 1.1, .15], foot: [.85, .45, .1], lean: .1, pillion: { seat: [.18, .5], side: .42, lean: .1 } };
+    P.anc.door = W / 2 + .7;
+    var dA = .8, dB = -.14, dy0 = gc + .16, dy1 = belt - .07, db = new Bag();
+    db.add("paint", rbox(dA - dB - .03, dy1 - dy0, .03, .012), -(dA - dB) / 2, (dy1 - dy0) / 2, 0);
+    db.add("chrome", rbox(.16, .03, .02, .008), -(dA - dB) + .2, dy1 - dy0 - .1, -.02);
+    P.parts.push({ door: true, geos: db.geos(), pos: [dA, dy0, -(W / 2 + .012)] });
+    return P;
+  }
+
+  /* ---------- motorcycle ---------- */
+  function motorcycleProto() {
+    var sp = S.VEH.motorcycle, W = sp.wid, b = new Bag(), f = new Bag(), P = { parts: [], len: sp.len, wid: W, two: true, seat: -.1, motor: true, base: 1.4 }, r = .28, ax = .72, H = [.5, .98, 0];
+    // frame
+    b.tube("dark", H, [.16, .42, 0], .028); b.tube("dark", H, [-.3, .78, 0], .028); b.tube("dark", [-.3, .78, 0], [-.92, .84, 0], .022);
+    b.tubes("dark", [-.08, .36, .07], [-ax, r, .08], .022); b.tubes("chrome", [-.5, .78, .11], [-.72, .36, .11], .022);
+    // fairing (nose cowl)
+    b.add("paint", ext("mcfair", path([[.44, .82], [.46, 1.0, .2, 1.04], [-.05, 1.05, -.18, .92], [-.2, .82]]), .32, .12));
+    // single seat
+    b.add("seat", ext("mcseat", path([[-.16, .82], [-.18, .94, -.3, .93], [-1.0, .93], [-1.12, .93, -1.12, .84], [-1.1, .82]]), .29, .06));
+    // exposed engine block
+    b.add("dark", rbox(.32, .17, .27, .05), -.36, .7, 0); b.add("chrome", rbox(.17, .2, .22, .03), .1, .66, 0, 0, 0, -.2);
+    b.pair("chrome", cyl(.09, .04, 10), -.02, .44, .16, Math.PI / 2);
+    b.tube("chrome", [.14, .4, .17], [-.35, .3, .2], .028); b.tube("chrome", [-.35, .3, .2], [-.98, .44, .21], .05, .058);
+    b.add("paint", ext("mcfr", path([[-.52, .66], [-.8, .74, -1.06, .6], [-1.07, .56], [-.8, .68, -.52, .61]]), .17, .03));
+    b.add("tail", rbox(.06, .08, .14, .02), -1.02, .72, 0); b.add("white", rbox(.02, .11, .2, .006), -1.08, .56, 0);
+    b.add("chrome", rbox(.3, .015, .24, .006), -.92, .95, 0);
+    // side rails
+    b.tube("chrome", [-.98, .52, W / 2 - .03], [-.98, .98, W / 2 - .03], .012); b.tube("chrome", [-.98, .52, -W / 2 + .03], [-.98, .98, -W / 2 + .03], .012);
+    P.parts.push({ body: true, geos: b.geos() });
+    // front fork and wheel
+    f.tubes("chrome", [.0, .04, .095], [ax - H[0], r - H[1], .095], .026);
+    f.add("paint", ext("mcff", path([[.5, -.34], [.3, -.26, .06, -.4], [.05, -.44], [.3, -.31, .5, -.39]]), .15, .03));
+    f.add("dark", sph(.105), .1, -.04, 0, 0, 0, 0, .9, 1, 1);
+    f.add("head", sph(.09), .15, -.04, 0, 0, 0, 0, .6, 1, 1);
+    f.tube("chrome", [-.02, .04, .1], [-.02, .04, -.1], .02);
+    f.pair("rubber", cyl(.024, .12, 6), -.14, .2, .36, Math.PI / 2);
+    f.pair("amber", sph(.03), .08, -.12, .14);
+    P.parts.push({ steer: true, geos: f.geos(), pos: H.slice() });
+    wheel(P, ax - H[0], r - H[1], 0, r, .12, "moto", { inSteer: true, front: true });
+    wheel(P, -ax, r, 0, r, .15, "moto");
+    P.lights = { x: .7, y: .94, one: true };
+    P.anc = { seat: [-.4, 1.0], grip: [.36, 1.18, .36], foot: [-.03, .3, .19], lean: -.18, maxLean: -.6, tuck: .008, pillion: SEATS.okada[0] };
+    return P;
+  }
+
   /* ---------- keke ---------- */
   function kekeProto() {
     var sp = S.VEH.keke, W = sp.wid, b = new Bag(), P = { parts: [], len: sp.len, wid: W, motor: true, base: 1.84 }, gc = .22, r = .26, zs = W / 2 + .004;
@@ -245,7 +390,6 @@
     P.lights = { x: .7, y: .94, one: true }; P.anc = { seat: [-.4, 1.0], grip: [.36, 1.18, .36], foot: [-.03, .3, .19], lean: -.18, maxLean: -.6, tuck: .008, pillion: SEATS.okada[0] }; return P;
   }
   function skateProto() {
-    var b = new Bag(), P = { parts: [], len: 1.0, wid: .45, two: true, seat: .2 };
     b.add("paint", ext("deck", path([[-.5, .2], [-.42, .145, -.34, .14], [.34, .14], [.42, .145, .5, .2], [.5, .222], [.42, .168, .34, .164], [-.34, .164], [-.42, .168, -.5, .222]]), .25, .04, 60));
     b.add("dark", rbox(.6, .006, .2, .002), 0, .167, 0); b.add("chrome", rbox(.07, .05, .2, .015), .3, .112, 0); b.add("chrome", rbox(.07, .05, .2, .015), -.3, .112, 0);
     P.parts.push({ body: true, geos: b.geos() }); [[.3, .1], [.3, -.1], [-.3, .1], [-.3, -.1]].forEach(function (q) { wheel(P, q[0], .055, q[1] * 1.15, .055, .045, "skate"); }); P.anc = { stand: 1, seat: [0, .167] }; return P;
@@ -272,7 +416,7 @@
 
   function proto(kind) {
     var k = qk(kind); if (PROTO[k]) return PROTO[k];
-    var P = kind === "keke" ? kekeProto() : kind === "bike" ? bikeProto() : kind === "scooter" ? scooterProto() : kind === "okada" ? okadaProto() : kind === "skate" ? skateProto() : kind === "plane" ? planeProto() : carProto(kind);
+    var P = kind === "keke" ? kekeProto() : kind === "bike" ? bikeProto() : kind === "scooter" ? scooterProto() : kind === "okada" ? okadaProto() : kind === "skate" ? skateProto() : kind === "plane" ? planeProto() : kind === "van" ? vanProto() : kind === "truck" ? truckProto() : kind === "motorcycle" ? motorcycleProto() : carProto(kind);
     P.tris = 0; P.parts.forEach(function (pt) { for (var m in pt.geos) P.tris += pt.geos[m].attributes.position.count / 3; });
     return (PROTO[k] = P);
   }
@@ -381,8 +525,8 @@
      what, a shake for how hard, and a reaction: shoved and spun, a driver who brakes and honks, a rider who comes
      off and gets up again. Pure maths first (V.collide, V.wallSolve, V.crashSounds) so the Node tests can drive it. */
   var MASS = { skate: 75, bike: 90, scooter: 190, okada: 230, keke: 480, car: 1300, taxi: 1300, sport: 1250, pickup: 1800, bus: 3200, plane: 1100, ped: 70 };
-  var DIM = { bus: [4.9, 1.9], taxi: [4.4, 1.9], pickup: [4.6, 1.9] }, SPIN = .7, TWO = { skate: 1, bike: 1, scooter: 1, okada: 1 };
-  var HORNS = { car: "horn_car", sport: "horn_sport", okada: "horn_okada", scooter: "horn_scooter", keke: "horn_keke", bus: "horn_bus", bike: "horn_bike" };
+  var DIM = { bus: [4.9, 1.9], taxi: [4.4, 1.9], pickup: [4.6, 1.9] }, SPIN = .7, TWO = { skate: 1, bike: 1, scooter: 1, okada: 1, motorcycle: 1 };
+  var HORNS = { car: "horn_car", sport: "horn_sport", okada: "horn_okada", scooter: "horn_scooter", keke: "horn_keke", bus: "horn_bus", bike: "horn_bike", van: "horn_car", truck: "horn_car", motorcycle: "horn_okada" };
   V.MASS = MASS; V.log = []; V.spills = []; V.crashSounds = true;
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function kindOf(o) { return o.ped ? "ped" : o.vk || o.type; }
