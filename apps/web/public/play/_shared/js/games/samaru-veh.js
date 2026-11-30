@@ -8,7 +8,7 @@
   var T = null, lo = false, GEO = {}, MAT = {}, PROTO = {}, tmp = null;
   // the driver's seat and the ceiling over it, per closed machine (metres, machine space). The head-clearance rule
   // (docs/MASTER_GAME_GUIDE.md 11.2) is checked against this table by games/tests/test_samaru_crash.py.
-  var CABIN = { car: { seat: .42, roof: 1.27, scale: .68 }, sport: { seat: .31, roof: .98, scale: .54 }, pickup: { seat: .5, roof: 1.5, scale: .72 }, bus: { seat: .78, roof: 2.04, scale: .8 }, keke: { seat: .76, roof: 1.7, roofBack: 1.74, scale: .78 }, plane: { seat: 1.04, roof: 2.1, scale: .6 } }; CABIN.taxi = CABIN.car; // the plane's roof is the canopy under the wing
+  var CABIN = { car: { seat: .42, roof: 1.27, scale: .68 }, sport: { seat: .31, roof: .98, scale: .54 }, pickup: { seat: .5, roof: 1.5, scale: .72 }, bus: { seat: .78, roof: 2.04, scale: .8 }, keke: { seat: .76, roof: 1.7, roofBack: 1.74, scale: .78 }, plane: { seat: 1.04, roof: 2.1, scale: .6 }, van: { seat: .5, roof: 1.55, scale: .78 }, truck: { seat: .5, roof: 1.66, scale: .72 }, motorcycle: { seat: 1.0, roof: 0, scale: 1 } }; CABIN.taxi = CABIN.car; // the plane's roof is the canopy under the wing
   var V = Z.veh = { kinds: ["skate", "bike", "scooter", "okada", "keke", "car", "van", "taxi", "pickup", "truck", "motorcycle", "sport", "bus", "plane"] };
 
   function boot(three, R) {
@@ -533,7 +533,7 @@
   V.mass = function (o) { return (MASS[kindOf(o)] || MASS[o.type] || MASS.car) + ((o.pax || 0) + (o._riders || 0)) * 70; }; // passengers add their weight
   V.dims = function (o) { if (o.ped) return { len: .5, wid: .5 }; var d = DIM[o.vk], sp = S.VEH[o.type] || S.VEH.car; return d ? { len: d[0], wid: d[1] } : { len: sp.len, wid: sp.wid }; };
   // what it sounds like when it is hit: bicycle (light rattle), skate (wood), moto (metal and plastic), car, bus, ped
-  V.mat = function (o) { var k = kindOf(o); return k === "bus" || k === "pickup" ? "bus" : k === "bike" ? "bicycle" : k === "skate" ? "skate" : k === "okada" || k === "scooter" ? "moto" : k === "ped" ? "ped" : "car"; };
+  V.mat = function (o) { var k = kindOf(o); return k === "bus" || k === "pickup" || k === "truck" ? "bus" : k === "bike" ? "bicycle" : k === "skate" ? "skate" : k === "okada" || k === "scooter" || k === "motorcycle" ? "moto" : k === "ped" ? "ped" : "car"; };
   V.isTwo = function (o) { return !!TWO[o.type]; };
 
   // Sound names for a contact between two materials (wall and pole count as materials), loudest first.
@@ -823,11 +823,14 @@
     car: seatSet(.68, 1.27, [{ seat: [.14, .42], side: .4, door: 1 }, { seat: [-.95, .42], side: -.4, door: -1, foot: [-.5, .3, .1] }, { seat: [-.95, .42], side: .4, door: 1, foot: [-.5, .3, .1] }]),
     sport: seatSet(.54, .98, [{ seat: [-.3, .34], side: .4, lean: .3, door: 1 }]),
     pickup: seatSet(.72, 1.5, [{ seat: [.18, .5], side: .42, door: 1 }]),
+    van: seatSet(.78, 1.55, [{ seat: [.18, .5], side: .42, door: 1 }, { seat: [-.95, .5], side: -.4, door: -1 }, { seat: [-.95, .5], side: .4, door: 1 }]),
+    truck: seatSet(.72, 1.5, [{ seat: [.18, .5], side: .42, door: 1 }]),
     bus: seatSet(.8, 2.04, [{ seat: [.4, .78], side: .5, door: 1 }, { seat: [.4, .78], side: -.5, door: 1 }, { seat: [-.6, .78], side: .5, door: 1 }, { seat: [-.6, .78], side: -.5, door: 1 }, { seat: [-1.6, .78], side: .5, door: 1 }, { seat: [-1.6, .78], side: -.5, door: 1 }]),
     keke: seatSet(.78, CABIN.keke.roofBack, [{ seat: [-.72, .82], side: .42, lean: .06, door: 1 }, { seat: [-.72, .82], side: -.42, lean: .06, door: -1 }, { seat: [-.72, .82], side: 0, lean: .06, door: 1 }]),
     // two behind the okada rider, on the long bench: feet on the pegs, leaning in, hands on the person in front
     okada: [{ seat: [-.76, 1.0], foot: [-.48, .38, .2], grip: [-.36, 1.22, .2], lean: -.14, door: 0 }, { seat: [-1.08, 1.0], foot: [-.8, .4, .22], grip: [-.72, 1.22, .2], lean: -.1, door: 0 }],
     scooter: [{ seat: [-.7, .97], foot: [-.18, .24, .12], lean: -.02, door: 0 }],
+    motorcycle: [{ seat: [-.4, 1.0], foot: [-.03, .3, .19], grip: [.36, 1.18, .36], lean: -.18, door: 0 }],
     // the plane's cockpit: the driver up front [.82, 1.04] and a passenger behind, matching CABIN.plane (seat 1.04, roof 2.1).
     plane: [{ seat: [.82, 1.04], side: 0, lean: .1, scale: .6, door: 0 }, { seat: [.3, 1.04], side: .35, lean: .1, scale: .6, door: 0 }],
     bike: [], skate: []
@@ -836,7 +839,7 @@
   V.SEATS = SEATS; V.CABIN = CABIN;
   // the driver's place, mirrored from each proto's anc (for the seat tests: no two seated bodies may touch)
   V.DRIVER = { car: { seat: [.14, .42], side: -.4, lean: .13, scale: .68 }, taxi: { seat: [.14, .42], side: -.4, lean: .13, scale: .68 }, sport: { seat: [-.3, .31], side: -.4, lean: .3, scale: .54 }, pickup: { seat: [.18, .5], side: -.42, lean: .1, scale: .72 },
-    bus: { seat: [1.55, .78], side: -.5, lean: .02, scale: .8 }, keke: { seat: [.06, .76], side: 0, lean: -.1, scale: .78 }, okada: { seat: [-.4, 1.0], side: 0, lean: -.18, scale: 1 }, plane: { seat: [.82, 1.04], side: 0, lean: .1, scale: .6 }, scooter: { seat: [-.36, .97], side: 0, lean: -.06, scale: 1 } };
+    bus: { seat: [1.55, .78], side: -.5, lean: .02, scale: .8 }, keke: { seat: [.06, .76], side: 0, lean: -.1, scale: .78 }, okada: { seat: [-.4, 1.0], side: 0, lean: -.18, scale: 1 }, motorcycle: { seat: [-.4, 1.0], side: 0, lean: -.18, scale: 1 }, plane: { seat: [.82, 1.04], side: 0, lean: .1, scale: .6 }, scooter: { seat: [-.36, .97], side: 0, lean: -.06, scale: 1 } };
   V.seats = function (v) { var k = v.vk && SEATS[v.vk] ? v.vk : v.type === "taxi" ? "car" : v.type; return SEATS[k] || SEATS.car; };
   V.door = function (v, i) { var s = i < 0 ? { seat: [.1, 0], side: -.4, door: -1 } : V.seats(v)[i]; if (!s) return null; var d = V.dims(v), side = s.door ? s.door * (d.wid / 2 + .6) : (s.side || 0) + .7, ca = Math.cos(v.a), sa = Math.sin(v.a), fx = s.seat[0];
     return S.push(Z.W, v.x + ca * fx - sa * side, v.y + sa * fx + ca * side, .4); };
