@@ -20,7 +20,21 @@
   var VCOL = { skate: "#f97316", bike: "#2563eb", scooter: "#10b981", okada: "#dc2626", keke: "#facc15", car: "#e5e7eb", sport: "#ef4444", plane: "#f59e0b" };
   function pick(a) { return a[Math.floor(rnd() * a.length)]; }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  function look(seed) { var h = function (n) { return S.hash(seed, n); }, hair = HAIRS[Math.floor(h(1) * HAIRS.length)]; return { skin: SKINS[Math.floor(h(2) * SKINS.length)], hair: hair, hairCol: hair === "hijab" ? HIJ[Math.floor(h(3) * HIJ.length)] : hair === "cap" ? ["#f8fafc", "#1e293b", "#7dd3fc", "#a16207"][Math.floor(h(3) * 4)] : null, top: TOPS[Math.floor(h(4) * TOPS.length)], pants: PANTS[Math.floor(h(5) * PANTS.length)], mode: MODES[Math.floor(h(6) * MODES.length)], voice: hair === "hijab" || hair === "braids" || hair === "puff" ? "female" : "male", pitch: .8 + h(7) * .5 }; }
+  function look(seed) {
+    var h = function (n) { return S.hash(seed, n); }, style = Z.opt ? Z.opt("charStyle", "classic") : "classic",
+        hair = (function () { var list = style === "varied" ? HAIRS.concat(["cornrows", "twists", "braidshort", "ponytail", "bun"]) : HAIRS; return list[Math.floor(h(1) * list.length)]; })(),
+        top = (function () { var list = style === "varied" ? TOPS.concat(["#6b7280", "#111827", "#374151", "#fbbf24"]) : TOPS; return list[Math.floor(h(4) * list.length)]; })(),
+        pants = (function () { var list = style === "varied" ? PANTS.concat(["#dc2626", "#2563eb", "#84cc16", "#ef4444"]) : PANTS; return list[Math.floor(h(5) * list.length)]; })(),
+        out = { skin: SKINS[Math.floor(h(2) * SKINS.length)], hair: hair, hairCol: hair === "hijab" ? HIJ[Math.floor(h(3) * HIJ.length)] : hair === "cap" ? ["#f8fafc", "#1e293b", "#7dd3fc", "#a16207"][Math.floor(h(3) * 4)] : null, top: top, pants: pants, mode: MODES[Math.floor(h(6) * MODES.length)], voice: hair === "hijab" || hair === "braids" || hair === "puff" ? "female" : "male", pitch: .8 + h(7) * .5 };
+    if (style === "pro") {
+      out.top = ["#1f2937", "#111827", "#6b7280", "#f3f4f6", "#2563eb"][Math.floor(h(4) * 5)];
+      out.pants = ["#1f2937", "#111827", "#374151", "#6b7280"][Math.floor(h(5) * 4)];
+      out.mode = "tee";
+      if (Z.wardrobe && Z.wardrobe.spec) { try { var sp = Z.wardrobe.spec(out, out.mode); if (sp) { out.top = sp.torso || out.top; out.pants = sp.legs || out.pants; out.hair = sp.hair || out.hair; out.hairCol = sp.hairCol || out.hairCol; } } catch (e) {} }
+    }
+    if (style === "varied" && h(8) < 0.15) out.acc = ["glasses"];
+    return out;
+  }
   Z.lookOf = look;
   Z.charOf = function (id) { if (D.HERO && id === D.HERO.id) return D.HERO; for (var i = 0; i < D.CAST.length; i++) if (D.CAST[i].id === id) return D.CAST[i]; return D.CAST[0]; };
   Z.npc = function (id) { for (var i = 0; i < Z.npcs.length; i++) if (Z.npcs[i].id === id) return Z.npcs[i]; return null; };

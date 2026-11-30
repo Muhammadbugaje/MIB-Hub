@@ -20,6 +20,7 @@
       apply: later(function (R, v) { R.noShadows = !v; if (R.setQuality && R.tier) R.setQuality(R.tier, true); }) });
     S.add({ id: "crowd", tab: "gameplay", section: "Campus", label: "Crowd density", type: "slider", default: 1, min: .25, max: 1.5, step: .05, format: pct, help: "Fewer people is faster on older phones." });
     S.add({ id: "traffic", tab: "gameplay", section: "Campus", label: "Traffic density", type: "slider", default: 1, min: .25, max: 1.5, step: .05, format: pct });
+    S.add({ id: "charStyle", tab: "gameplay", section: "Campus", label: "Character style", type: "choice", default: "classic", choices: [["classic", "Classic characters"], ["varied", "Varied campus"], ["pro", "Professional look"]], apply: function (v) { Z.charStyle = v; } });
     // camera
     S.add({ id: "camDist", tab: "controls", section: "Camera", label: "Camera distance", type: "slider", default: 1, min: .6, max: 1.8, step: .05, format: pct, apply: later(function (R, v) { R.camMul = v; }) });
     S.add({ id: "camHeight", tab: "controls", section: "Camera", label: "Camera height", type: "slider", default: 0, min: -.6, max: 2, step: .1, format: function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + " m"; }, apply: later(function (R, v) { R.camLift = v; }) });
