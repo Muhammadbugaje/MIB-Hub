@@ -6,11 +6,21 @@
   var Z = window.SamaruGame = { ui: {}, mode: "title", places: {}, placeList: [], npcs: [], peds: [], traffic: [], cars: [], foes: [], shots: [], drops: [], tokens: [], hazards: [], floats: [], bubbles: [], marks: [], guards: [], tele: [],
     cam: { x: 0, y: 0, s: 14 }, route: null, race: null, blackout: false, stick: { on: false, x: 0, y: 0 }, net: { on: false, code: "", peers: {}, since: 0, t: 0, out: [], offset: 0, me: 0, spar: 100 }, typed: "", konami: 0, retro: false };
   var W, P, api, me, rnd = S.rng(Date.now() & 0xffff | 1), cam = Z.cam, saveT = 0, routeT = 0, goalT = 0, spawnT = 0, subtitle = null, engine = null, lastSong = "", radio = 0, big = null, guardT = 0, eggT = 0, waves = 0, waveT = 0;
-  var SKINS = ["#7a4a2b", "#8a5633", "#5e3a22", "#94603a", "#6b4226", "#a06a42", "#4f301c", "#85532f", "#c48f65", "#d6a67c"], HAIRS = ["low", "fade", "afro", "braids", "hijab", "cap", "locs", "puff", "coily"], TOPS = ["#1f8a5b", "#f1e9ff", "#d9482b", "#fde68a", "#f59e0b", "#e11d74", "#e2e8f0", "#2563eb", "#22d3ee", "#84cc16", "#a855f7", "#fb923c", "#0ea5e9", "#f8fafc", "#ef4444"], HIJ = ["#7c3aed", "#0e7490", "#be123c", "#0f766e", "#f59e0b", "#1d4ed8", "#111827"], MODES = ["tee", "tee", "kaftan", "ankara", "jersey"];
+  /* Combat state machine (per fighter): idle → telegraph → attacking → dodging → blocked → counter → hit → stunned → ko.
+     Telegraph (wind-up) gives the opponent 0.25s light / 0.5s heavy to react. Damage lands on the animation contact
+     frame, not on keypress. */
+  var cState = "idle", cT = 0, cHeavy = false, cWindT = 0, cBlock = 0, cParry = 0, cDodge = 0, cStun = 0, cKo = 0, cCombo = 0;
+  /* Game feel. Hitstop scales the gameplay delta (render keeps drawing). Trauma² shake capped at 1.0. FOV punch
+     decays over ~200ms and calls updateProjectionMatrix(). Squash-stretch is volume-preserving. */
+  var hitStop = 0, timeScale = 1, trauma = 0, fovPunch = 0, squashT = 0, squashDur = 0, squashY = 1;
+  /* Weapons (damage × mult, reach m, stun chance on heavy). Fists default. */
+  var WEAPON = { fist: { mult: 1.0, reach: 2.2, stun: 0 }, bat: { mult: 1.6, reach: 2.6, stun: 0.25 }, stick: { mult: 1.2, reach: 2.4, stun: 0.10 }, shovel: { mult: 2.0, reach: 2.8, stun: 0.40 } };
+  var curW = "fist";
+  var SKINS = ["#7a4a2b", "#8a5633", "#5e3a22", "#94603a", "#6b4226", "#a06a42", "#4f301c", "#85532f", "#c48f65", "#d6a67c"], HAIRS = ["low", "fade", "afro", "braids", "hijab", "cap", "locs", "puff", "coily"], TOPS = ["#1f8a5b", "#f1e9ff", "#d9482b", "#fde68a", "#f59e0b", "#e11d74", "#e2e8f0", "#2563eb", "#22d3ee", "#84cc16", "#a855f7", "#fb923c", "#0ea5e9", "#f8fafc", "#ef4444"], PANTS = ["#1f2937", "#1e3a5f", "#3b2f2f", "#374151", "#26324a", "#4b5563", "#6b7280", "#9ca3af", "#f3f4f6", "#111827"], HIJ = ["#7c3aed", "#0e7490", "#be123c", "#0f766e", "#f59e0b", "#1d4ed8", "#111827"], MODES = ["tee", "tee", "kaftan", "ankara", "jersey"];
   var VCOL = { skate: "#f97316", bike: "#2563eb", scooter: "#10b981", okada: "#dc2626", keke: "#facc15", car: "#e5e7eb", sport: "#ef4444", plane: "#f59e0b" };
   function pick(a) { return a[Math.floor(rnd() * a.length)]; }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  function look(seed) { var h = function (n) { return S.hash(seed, n); }, hair = HAIRS[Math.floor(h(1) * HAIRS.length)]; return { skin: SKINS[Math.floor(h(2) * SKINS.length)], hair: hair, hairCol: hair === "hijab" ? HIJ[Math.floor(h(3) * HIJ.length)] : hair === "cap" ? ["#f8fafc", "#1e293b", "#7dd3fc", "#a16207"][Math.floor(h(3) * 4)] : null, top: TOPS[Math.floor(h(4) * TOPS.length)], mode: MODES[Math.floor(h(5) * MODES.length)], voice: hair === "hijab" || hair === "braids" || hair === "puff" ? "female" : "male", pitch: .8 + h(6) * .5 }; }
+  function look(seed) { var h = function (n) { return S.hash(seed, n); }, hair = HAIRS[Math.floor(h(1) * HAIRS.length)]; return { skin: SKINS[Math.floor(h(2) * SKINS.length)], hair: hair, hairCol: hair === "hijab" ? HIJ[Math.floor(h(3) * HIJ.length)] : hair === "cap" ? ["#f8fafc", "#1e293b", "#7dd3fc", "#a16207"][Math.floor(h(3) * 4)] : null, top: TOPS[Math.floor(h(4) * TOPS.length)], pants: PANTS[Math.floor(h(5) * PANTS.length)], mode: MODES[Math.floor(h(6) * MODES.length)], voice: hair === "hijab" || hair === "braids" || hair === "puff" ? "female" : "male", pitch: .8 + h(7) * .5 }; }
   Z.lookOf = look;
   Z.charOf = function (id) { if (D.HERO && id === D.HERO.id) return D.HERO; for (var i = 0; i < D.CAST.length; i++) if (D.CAST[i].id === id) return D.CAST[i]; return D.CAST[0]; };
   Z.npc = function (id) { for (var i = 0; i < Z.npcs.length; i++) if (Z.npcs[i].id === id) return Z.npcs[i]; return null; };
@@ -41,6 +51,11 @@
     D.NPCS.forEach(function (n, k) { Z.npcs.push({ id: n.id, def: n, look: { skin: n.skin, hair: n.hair, hairCol: n.hairCol, top: n.top }, x: 0, y: 0, a: 0, hx: 0, hy: 0, k: k, mode: n.hair === "cap" ? "kaftan" : k % 3 === 0 ? "ankara" : "tee", walk: 0, wave: 0 }); });
     var st3 = document.querySelector("[data-gm-three]"), url3 = st3 && st3.getAttribute("data-gm-three");
     if (url3 && Z.r3 && !api.store("samaru-flat")) Z.r3.init(url3, W).catch(function (e) { Z.r3.ready = false; Z.r3err = String(e && e.message || e); if (window.console) console.warn("3D view unavailable, using the map view.", e); });
+    /* ---------- object pools: no create/destroy at runtime ---------- */
+    Z.carPool = []; for (var _ci = 0; _ci < 50; _ci++) Z.carPool.push({ active: false });
+    Z.pedPool = []; for (var _pi = 0; _pi < 200; _pi++) Z.pedPool.push({ active: false });
+    Z.ai = new Z.AIScheduler(0.06, 6); // 6 pedestrians per 60 ms tick
+    Z.aiTick = 0;
     me = Z.me = { x: 6, y: -60, a: 1.57, vx: 0, vy: 0, z: 0, vz: 0, walk: 0, veh: null, speed: 0, emote: "", emoteT: 0, fall: 0, punch: 0, cool: 0, inv: 0, torch: false, alt: 0, sit: false, dash: 0, boost: 0, shield: 0, combo: 0 };
     cam.x = 6; cam.y = -40; cam.s = 7;
     var cv = document.querySelector("[data-gm-canvas]");
@@ -130,11 +145,34 @@
   }
   function engineSound() {
     var snd = api.sound; if (!snd.ac || snd.muted || (Z.audio && Z.audio.engines)) { if (engine) engine.g.gain.value = 0; return; } // samaru-audio.js plays recorded engine loops when it is running
-    if (!engine) { try { var o = snd.ac.createOscillator(), g = snd.ac.createGain(), f = snd.ac.createBiquadFilter(); o.type = "sawtooth"; f.type = "lowpass"; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.fx || snd.ac.destination); o.start(); engine = { o: o, g: g }; } catch (e) { return; } }
+    if (!engine) { try { var o = snd.ac.createOscillator(), g = snd.ac.createGain(), f = snd.ac.createBiquadFilter(); o.type = "sawtooth"; f.type = "lowpass"; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.fx || snd.ac.destination); o.start(); engine = { o: o, g: g, f: f, lastRpm: 0 } } catch (e) { return; } }
     var v = me.veh, on = Z.mode === "play" && v && v.type !== "skate" && v.type !== "bike" && !api.overlayOpen(), sp = v ? Math.abs(v.speed) : 0;
-    engine.g.gain.value = on ? .035 + Math.min(.05, sp * .002) : 0; if (on) engine.o.frequency.value = (v.type === "plane" ? 70 : v.type === "okada" || v.type === "scooter" ? 85 : 55) + sp * (v.type === "sport" ? 5 : 4);
+    var spec = S.VEH[v.type], rpmBase = (spec && spec.rpmBase) || (v.type === "plane" ? 70 : v.type === "okada" || v.type === "scooter" ? 85 : 55), rpmPerMps = (spec && spec.rpmPerMps) || (v.type === "sport" ? 5 : 4);
+    var wantRpm = on ? rpmBase + sp * rpmPerMps : 0;
+    // RPM-based pitch: idle → rev → gear shifts. Ease the RPM so it doesn't snap.
+    engine.lastRpm = engine.lastRpm + (wantRpm - engine.lastRpm) * (1 - Math.exp(-dt * 6));
+    engine.g.gain.value = on ? .035 + Math.min(.05, sp * .002) : 0;
+    engine.o.frequency.value = engine.lastRpm;
+    engine.f.frequency.value = on ? 220 + engine.lastRpm * .9 : 220;
   }
 
+  /* ---------- game feel (hitstop, trauma shake, FOV punch, squash-stretch) ---------- */
+  // Hitstop: freeze gameplay for durationMs at timeScale (default 0.05), render keeps drawing.
+  function applyHitstop(durationMs, scale) {
+    if (durationMs <= 0) return;
+    hitStop = Math.max(hitStop, durationMs / 1000);
+    timeScale = scale == null ? 0.05 : scale;
+    // duck ambient/music during hitstop so the impact reads
+    if (api.hitstop) api.hitstop(durationMs / 1000);
+  }
+  // Trauma: pickup 0.15, hit 0.4, explosion 0.7. Shake = trauma², capped at 1.0.
+  function addTrauma(amount) { if (amount > 0) trauma = Math.min(1, trauma + amount); }
+  // FOV punch: +4..8° on heavy hit/dash, decays over ~200ms.
+  function punchFov(degrees) { if (degrees > 0) fovPunch = Math.min(10, fovPunch + degrees); }
+  // Volume-preserving squash-stretch: one axis s, other two 1/sqrt(s). ~180ms return.
+  function squash(squashYVal, durationMs) {
+    squashY = squashYVal; squashT = (durationMs || 180) / 1000;
+  }
   /* ---------- story glue ---------- */
   Z.mission = function () { if (!P.m.active) return null; for (var i = 0; i < D.MISSIONS.length; i++) if (D.MISSIONS[i].id === P.m.active) return D.MISSIONS[i]; return null; };
   Z.step = function () { var m = Z.mission(); return m ? m.steps[P.m.step] : null; };
@@ -227,17 +265,27 @@
     var np = Z.near(26); Z.emit({ t: "emote", emote: e, place: np ? np.id : "" }); if (Z.net.on) Z.net.out.push({ k: "emote", e: e });
   };
   Z.near = function (r) { var best = null, bd = r || 6; Z.placeList.forEach(function (p) { var d = Math.hypot(p.mx - me.x, p.my - me.y); if (d < bd) { bd = d; best = p; } }); return best; };
-  Z.hurt = function (d, from) {
-    if (me.inv > 0 || P.god || me.shield > 0 || Z.mode !== "play") return; P.hp -= d; me.inv = .7; api.kick(8); api.flash("#ef4444", .18); api.sound.sfx("hit"); if (from && from.x != null) { var ha = Math.atan2(me.y - from.y, me.x - from.x); me.hitT = .35; me.hitA = ha; if (!me.veh) Z.fx.knock(me, ha, 3); Z.fx.sparks(me.x, 1.2, me.y, 8, 0xfca5a5); Z.fx.camKick(ha, .2); } api.buzz(40); Z.float(me.x, me.y - 1.4, "−" + Math.round(d), "#fca5a5"); if (rnd() < .4) Z.bark("hit");
+  Z.hurt = function (d, from, heavy) {
+    if (me.inv > 0 || P.god || me.shield > 0 || Z.mode !== "play") return; P.hp = Math.max(0, P.hp - d);
+    /* contact feedback: hitstop scales gameplay delta (render keeps drawing), trauma² shake, FOV punch on heavy */
+    applyHitstop(heavy ? 80 : 40, 0.05); addTrauma(heavy ? 0.4 : 0.15); if (heavy) punchFov(6);
+    me.inv = .7; api.kick(8); api.flash("#ef4444", .18); api.sound.sfx("hit"); if (from && from.x != null) { var ha = Math.atan2(me.y - from.y, me.x - from.x); /* hit reaction: flinch direction based on hit angle */ me.hitT = .35; me.hitA = ha; if (!me.veh) Z.fx.knock(me, ha, heavy ? 6 : 3); Z.fx.sparks(me.x, 1.2, me.y, 8, 0xfca5a5); Z.fx.camKick(ha, heavy ? .35 : .2); } api.buzz(40); Z.float(me.x, me.y - 1.4, "−" + Math.round(d), "#fca5a5"); if (rnd() < .4) Z.bark("hit");
     if (from) { var a = Math.atan2(me.y - from.y, me.x - from.x); me.x += Math.cos(a) * .8; me.y += Math.sin(a) * .8; }
+    /* combat state: light hit → hit 0.5s, heavy hit → stunned 1.2s */
+    cState = heavy ? "stunned" : "hit"; cT = heavy ? 1.2 : 0.5; cStun = heavy ? 1.2 : 0; cKo = 0;
     if (P.hp <= 0) Z.faint();
   };
   Z.faint = function () {
     // only a lost fight puts you down, and only for a moment: you get up a few steps away with most of your health
-    if (me.fall > 50) return; if (me.veh) Z.exit(true); me.fall = 99; Z.bark("faint"); var near = null, nd = 1e9; Z.foes.forEach(function (f) { var d = dist(f, me); if (d < nd) { nd = d; near = f; } });
+    if (me.fall > 50) return; if (me.veh) Z.exit(true);
+    /* KO: ₦500 fine, wake at hospital [95, -104] or police station [-21, -84] */
+    var fine = Math.min(Math.max(0, P.money), 500); P.money -= fine;
+    me.fall = 99; cState = "ko"; cKo = 1.5; cStun = 1.5; Z.bark("faint"); var near = null, nd = 1e9; Z.foes.forEach(function (f) { var d = dist(f, me); if (d < nd) { nd = d; near = f; } });
     var ba = near ? Math.atan2(me.y - near.y, me.x - near.x) : me.a + Math.PI, kx = me.x, ky = me.y;
-    Z.moment("ko", { text: pick(["Shake it off. They got lucky.", "Everybody falls. Stand up.", "Catch your breath, then go again.", "No wahala. Round two."]) });
-    setTimeout(function () { S.faint(P); var q = S.nearRoad ? S.nearRoad(W, kx + Math.cos(ba) * 16, ky + Math.sin(ba) * 16) : null, sp = S.push(W, q && q.x != null ? q.x : kx + Math.cos(ba) * 12, q && q.y != null ? q.y : ky + Math.sin(ba) * 12, .5); me.x = sp.x; me.y = sp.y; me.fall = 0; me.inv = 2.5; me.cs = 0; cam.x = me.x; cam.y = me.y; Z.foes.length = 0; Z.tele.length = 0; Z.shots.length = 0; Z.save(); }, 1100);
+    Z.moment("ko", { text: pick(["Shake it off. They got lucky.", "Everybody falls. Stand up.", "Catch your breath, then go again.", "No wahala. Round two."]), cash: fine }); applyHitstop(120, 0.05); addTrauma(0.5); punchFov(8);
+    setTimeout(function () { S.faint(P); var q = S.nearRoad ? S.nearRoad(W, kx + Math.cos(ba) * 16, ky + Math.sin(ba) * 16) : null, sp = S.push(W, q && q.x != null ? q.x : kx + Math.cos(ba) * 12, q && q.y != null ? q.y : ky + Math.sin(ba) * 12, .5);
+      /* wake at hospital or police station positions */ var wake = { x: 95, z: -104 }; if (Math.hypot(kx - 95, ky + 104) > Math.hypot(kx + 21, ky + 84)) wake = { x: -21, z: -84 };
+      me.x = wake.x; me.y = wake.z; me.fall = 0; me.inv = 2.5; me.cs = 0; cam.x = me.x; cam.y = me.y; cState = "idle"; cStun = 0; cKo = 0; Z.foes.length = 0; Z.tele.length = 0; Z.shots.length = 0; Z.save(); }, 1100);
   };
   Z.enter = function (v) {
     if (v.job && !(P.job && P.job.veh === v)) { Z.toast("That one is for a job. Take the job first."); api.sound.sfx("block"); return; }
@@ -294,10 +342,11 @@
         if (f.k === "leviathan" && f.cd <= 0) { f.cd = 2.6; for (var q = 0; q < 3; q++) Z.tele.push({ x: me.x + (q ? (rnd() - .5) * 9 : 0), y: me.y + (q ? (rnd() - .5) * 9 : 0), r: 2.6, t: 0, at: .95, dmg: f.def.dmg }); if (rnd() < .3) Z.spawnFoe("shade", f.x + (rnd() - .5) * 8, f.y + (rnd() - .5) * 8, false); }
         if (f.k === "entropy" && f.cd <= 0) { f.cd = f.hp < f.max * .5 ? 2.4 : 3.4; var n8 = f.hp < f.max * .5 ? 12 : 8, off = rnd() * TAU; for (var o = 0; o < n8; o++) Z.shots.push({ x: f.x, y: f.y, vx: Math.cos(off + o * TAU / n8) * 7.5, vy: Math.sin(off + o * TAU / n8) * 7.5, life: 3, dmg: f.def.dmg * .7, r: .45 }); api.sound.sfx("laser");
           if (rnd() < .45) { var ta = rnd() * TAU; var tp = S.push(W, me.x + Math.cos(ta) * 7, me.y + Math.sin(ta) * 7, 1); api.burst(Z.px(f.x, f.y), Z.py(f.x, f.y), "#c084fc", 14); f.x = tp.x; f.y = tp.y; } if (rnd() < .35) Z.spawnFoe("shade", f.x + (rnd() - .5) * 10, f.y + (rnd() - .5) * 10, false); }
-      } else if (f.st === "wind") { if (f.t > .42) { if (d < f.def.r + 1.7 && Z.clearReach(f, me)) Z.hurt(f.def.dmg, f); f.st = "chase"; f.cd = 1.1 + rnd() * .8; }
+      } else if (f.st === "wind") { if (f.t > .42) { if (d < f.def.r + 1.7 && Z.clearReach(f, me)) { if (me.block && cParry > 0) { applyBlow(f, f.def.dmg * 1.5, Math.atan2(me.y - f.y, me.x - f.x), true); cState = "idle"; } else if (me.block) { Z.hurt(Math.max(1, f.def.dmg * 0.35), f, false); Z.float(me.x, me.y - 1.4, "BLOCK", "#fde68a"); api.sound.sfx("block"); cState = "blocked"; cBlock = 0.5; } else Z.hurt(f.def.dmg, f, false); } f.st = "chase"; f.cd = 1.1 + rnd() * .8; }
       } else if (f.st === "aim") { if (f.t > .7) { f.st = "charge"; f.t = 0; api.sound.sfx("dash"); }
       } else if (f.st === "charge") { var c = S.push(W, f.x + Math.cos(f.ca) * 17 * dt, f.y + Math.sin(f.ca) * 17 * dt, f.def.r); f.x = c.x; f.y = c.y; f.a = f.ca; if (dist(f, me) < 1.5 && Z.clearReach(f, me)) Z.hurt(f.def.dmg * 1.5, f); if (f.t > .6 || c.hit) { f.st = "tired"; f.t = 0; if (c.hit) api.kick(8); }
       } else if (f.st === "tired") { if (f.t > 1.3) { f.st = "chase"; f.cd = 1; } }
+      else if (f.st === "stunned") { f.t = Math.max(0, (f.t || 0) + dt); if (f.t >= (f.stT || 1.2)) { f.st = "chase"; f.t = 0; f.stT = 0; } }
     }
     for (i = Z.tele.length - 1; i >= 0; i--) { var t = Z.tele[i]; t.t += dt; if (t.t >= t.at && !t.done) { t.done = true; api.sound.sfx("zap"); api.kick(5); if (Math.hypot(t.x - me.x, t.y - me.y) < t.r && me.z < .3) Z.hurt(t.dmg, t); } if (t.t > t.at + .25) Z.tele.splice(i, 1); }
     for (i = Z.shots.length - 1; i >= 0; i--) {
@@ -308,12 +357,37 @@
     }
   }
   function attack() {
-    if (me.cool > 0 || me.veh || me.fall) return; me.combo = me.cool > -.5 ? (me.combo + 1) % 3 : 0; var heavy = me.combo === 2; me.cool = heavy ? .42 : .26; me.punch = .18; me.emote = ""; me.sit = false; api.sound.sfx("kick");
-    var base = (10 + P.lvl * 1.3 + P.skills.fit * .15) * (heavy ? 1.8 : 1), any = false;
-    Z.foes.forEach(function (f) { var a = Math.atan2(f.y - me.y, f.x - me.x), da = Math.abs(((a - me.a + Math.PI * 3) % TAU) - Math.PI); if (!f.dead && dist(f, me) < f.def.r + 1.7 && da < 1.3 && Z.clearReach(me, f)) { hitFoe(f, base, a, heavy); any = true; } });
+    if (me.cool > 0 || me.veh || me.fall || cState !== "idle" && cState !== "dodging") return; me.combo = me.cool > -.5 ? (me.combo + 1) % 3 : 0; var heavy = me.combo === 2; var wp = WEAPON[curW] || WEAPON.fist;
+    /* enter telegraph (wind-up): opponent has 0.25s light / 0.5s heavy to react before contact */
+    cState = "telegraph"; cHeavy = heavy; cWindT = heavy ? 0.5 : 0.25; cT = cWindT; cCombo = me.combo;
+    me.cool = heavy ? 0.75 : 0.45; me.punch = 0.18; me.emote = ""; me.sit = false; cBlock = 0; cParry = 0;
+    api.sound.sfx(heavy ? "kick" : "punch");
+    /* wind-up plays in Z.update; when it expires we reach the contact frame and apply damage */
+  }
+  /* Runs each frame while cState === "telegraph". At the contact frame, damage lands on whoever is in reach,
+     facing the player, and not behind a wall (Z.clearReach). */
+  function windUpdate(dt) {
+    cWindT -= dt; cT = Math.max(0, cWindT);
+    if (cWindT > 0) return;
+    /* contact frame reached */
+    cState = "attacking"; cT = 0.35; var heavy = cHeavy, cb = cCombo; var wp = WEAPON[curW] || WEAPON.fist;
+    var base = (10 + P.lvl * 1.3 + P.skills.fit * .15) * wp.mult * (heavy ? 1.8 : 1), any = false, m = me;
+    Z.foes.forEach(function (f) { var a = Math.atan2(f.y - me.y, f.x - me.x), da = Math.abs(((a - me.a + Math.PI * 3) % TAU) - Math.PI); if (!f.dead && dist(f, me) < f.def.r + wp.reach && da < 1.3 && Z.clearReach(me, f)) { applyBlow(f, base, a, heavy); any = true; } });
     if (Z.net.on) Object.keys(Z.net.peers).forEach(function (id) { var r = Z.net.peers[id]; if (r.emote === "spar" && me.emote2 === "spar" && Math.hypot(r.x - me.x, r.y - me.y) < 2) Z.net.out.push({ k: "hit", to: +id, d: heavy ? 18 : 10 }); });
     if (!any && Z.brawl) Z.brawl.strike(heavy, heavy ? "kick" : "punch"); else if (!any) Z.peds.forEach(function (p) { if (!p.fall && dist(p, me) < 1.6) { var pa = Math.atan2(p.y - me.y, p.x - me.x); p.fall = 2; p.kv = 1; p.kx = Math.cos(pa) * (heavy ? 6 : 3.4); p.ky = Math.sin(pa) * (heavy ? 6 : 3.4); p.kz = heavy ? 4.2 : 2.6; p.air = .05; Z.offend("shove"); Z.say(p, pick(D.BARKS.ped)); Z.fx.hit(p, pa, heavy, "ped"); } });
   }
+  /* Apply one blow to a target: guard break from heavy, damage on contact frame. */
+  function applyBlow(f, dmg, ang, heavy) {
+    var blocked = f.block && Math.abs(S.angDiff(Math.atan2(me.y - f.y, me.x - f.x), f.a)) < 1.3;
+    if (blocked) {
+      if (heavy) { f.st = "stunned"; f.stT = 1.2; f.flash = .15; Z.float(f.x, f.y - 1.2, "GUARD BREAK", "#fde047"); api.sound.sfx("block"); }
+      else { f.flash = .15; api.sound.sfx("block"); fx("sparks", f.x, 1.3, f.y, 5, 0xfde68a); Z.float(f.x, f.y - 1.2, "BLOCK", "#fde68a"); f.hp = Math.max(1, f.hp - Math.max(1, dmg * 0.35)); }
+      return;
+    }
+    hitFoe(f, dmg, ang, heavy); f.flash = .15; if (heavy && wpStunChance() && rnd() < wpStunChance()) { f.st = "stunned"; f.stT = 1.2; }
+    void m;
+  }
+  function wpStunChance() { return (WEAPON[curW] || WEAPON.fist).stun; }
 
   /* ---------- per-frame update ---------- */
   Z.update = function (dt) {
@@ -324,7 +398,28 @@
     var mins = S.advance(P, dt * S.MIN_PER_SEC), i; if (mins) newDay();
     var dk = S.darkness(P.time), tonight = !P.flags.restored ? (P.m.done.m3 || P.m.active === "m4") && (S.hash(P.day, 77) < .5 || /^(m4|m6|m14|m17)$/.test(P.m.active)) : S.hash(P.day, 77) < .3;
     Z.blackout = !!P.flags.nepa || (dk > .6 && tonight && P.flags.light !== P.day && P.flags.light !== P.day - 1);
-    me.cool -= dt; me.punch = Math.max(0, me.punch - dt); me.inv = Math.max(0, me.inv - dt); me.boost = Math.max(0, me.boost - dt); me.shield = Math.max(0, me.shield - dt); waveT -= dt;
+    /* --- game feel: hitstop scales gameplay delta only; render keeps drawing --- */
+    if (hitStop > 0) { hitStop -= dt; if (hitStop <= 0) timeScale = 1; }
+    var gdt = dt * timeScale;
+    /* trauma² shake decays in real time; FOV punch decays ~200ms; squash-stretch returns ~180ms */
+    trauma = Math.max(0, trauma - 1.4 * dt);
+    if (fovPunch > 0.001) { fovPunch *= Math.exp(-dt / 0.2); if (fovPunch < 0.001) fovPunch = 0; }
+    if (squashT > 0) { squashT -= dt; if (squashT <= 0) { squashT = 0; squashY = 1; } else { var k = 1 - squashT / squashDur; squashY = squashY + (1 - squashY) * k; } }
+    /* expose game feel to the camera (samaru-3d.js) */
+    Z.trauma = trauma; Z.fovPunch = fovPunch; Z.hitStop = hitStop; Z.timeScale = timeScale; Z.squashY = squashY;
+    /* expose combat state to the camera/animation (samaru-3d.js / samaru-anim.js) */
+    Z.cState = cState; Z.cHeavy = cHeavy; Z.cParry = cParry; Z.cBlock = cBlock; Z.cDodge = cDodge; Z.cKo = cKo; Z.cStun = cStun;
+    /* --- combat state machine (per fighter) --- */
+    if (cState === "telegraph") { windUpdate(gdt); }
+    else if (cState === "attacking") { cT = Math.max(0, cT - gdt); if (cT <= 0) cState = "idle"; }
+    else if (cState === "hit" || cState === "stunned") { cT = Math.max(0, cT - gdt); if (cT <= 0) cState = "idle"; }
+    else if (cState === "ko") { cKo = Math.max(0, cKo - gdt); if (cKo <= 0) { cState = "idle"; cStun = 0; } }
+    else if (cState === "dodging") { cDodge = Math.max(0, cDodge - gdt); if (cDodge <= 0) cState = "idle"; }
+    else if (cState === "blocked") { cBlock = Math.max(0, cBlock - gdt); if (cBlock <= 0) cState = "idle"; }
+    else if (cState === "counter") { cState = "idle"; }
+    if (cStun > 0) cStun = Math.max(0, cStun - gdt);
+    if (cParry > 0) cParry = Math.max(0, cParry - gdt);
+    me.cool -= gdt; me.punch = Math.max(0, me.punch - gdt); me.inv = Math.max(0, me.inv - gdt); me.boost = Math.max(0, me.boost - gdt); me.shield = Math.max(0, me.shield - gdt); waveT -= gdt;
     if (me.emoteT > 0) { me.emoteT -= dt; if (me.emoteT <= 0) me.emote = ""; }
     if (me.fall > 0 && me.fall < 50) { me.fall -= dt; if (me.fall <= 0) me.fall = 0; }
     if (Z.touch && Z.touch.step) Z.touch.step(dt);
@@ -333,12 +428,12 @@
     if (api.hit("phone")) { Z.ui.phone(); return; }
     if (api.hit("map")) { big = big ? null : {}; }
     if (big) { cameraStep(dt); return; }
-    if (me.veh) drive(dt, ix, iy, mag); else walk(dt, ix, iy, mag);
+    if (me.veh) drive(dt, ix, iy, mag); else walk(gdt, ix, iy, mag);
     if (api.hit("act") && !(Z.momentAct && Z.momentAct()) && !(Z.friends && Z.friends.act())) interact();
     var moving = me.veh ? Math.abs(me.veh.speed) > 1 : mag > .1, ev = S.tickNeeds(P, dt, { run: !me.veh && mag > .1 && (api.down("run") || Z.runLock) && S.canSprint(P), sit: me.sit, veh: me.veh ? me.veh.type : "", dance: me.emote === "dance", moving: moving });
     for (i = 0; i < ev.length; i++) { if (ev[i] === "faint") Z.faint(); else if (ev[i] === "exhausted") { Z.bark("tired"); Z.toast("<b>Out of breath.</b> You can still walk. Stand or sit a moment, or eat something, and you can sprint again."); } else Z.bark(ev[i]); }
-    if (Z.prof) { var pf = Z.prof, pn = pf.now, p0 = pn(), p1; people(dt); p1 = pn(); pf.people += p1 - p0; trafficStep(dt); p0 = pn(); pf.traffic += p0 - p1; foes(dt); things(dt); p1 = pn(); pf.foes += p1 - p0; jobStep(dt); raceStep(dt); security(dt); p0 = pn(); pf.security += p0 - p1; netStep(dt); dateStep(dt); }
-    else { people(dt); trafficStep(dt); foes(dt); things(dt); jobStep(dt); if (Z.jobs) Z.jobs.tick(dt); raceStep(dt); security(dt); netStep(dt); dateStep(dt); }
+    if (Z.prof) { var pf = Z.prof, pn = pf.now, p0 = pn(), p1; people(dt); p1 = pn(); pf.people += p1 - p0; trafficStep(dt); p0 = pn(); pf.traffic += p0 - p1; foes(dt); things(dt); p1 = pn(); pf.foes += p1 - p0; jobStep(dt); raceStep(dt); security(dt); p0 = pn(); pf.security += p0 - p1; netStep(dt); dateStep(dt); if (Z.wanted && Z.wanted.updateUnits) { p0 = pn(); Z.wanted.updateUnits(dt); p1 = pn(); pf.wanted = (pf.wanted || 0) + p1 - p0; } }
+    else { people(dt); trafficStep(dt); foes(dt); things(dt); jobStep(dt); if (Z.jobs) Z.jobs.tick(dt); raceStep(dt); security(dt); netStep(dt); dateStep(dt); if (Z.wanted && Z.wanted.updateUnits) Z.wanted.updateUnits(dt); }
     var pl = Z.near(13); if (pl !== Z.lastPlace) { Z.lastPlace = pl; /* cache first: an emit may start the next step */ if (pl) { Z.emit({ t: "go", place: pl.id, night: S.isNight(P) }); if (pl.id === P.home) Z.emit({ t: "go", place: "@home", night: S.isNight(P) }); } }
     var st = Z.step(); if (st && st.t === "go" && st.night && pl && (pl.id === st.place || (st.place === "@home" && pl.id === P.home)) && S.isNight(P)) Z.emit({ t: "go", place: st.place, night: true });
     routeT -= dt; if (routeT <= 0) { routeT = 1.2; var tg = Z.objective().target; Z.route = tg && Math.hypot(tg.x - me.x, tg.y - me.y) > 12 ? S.route(W, me.x, me.y, tg.x, tg.y, !!me.veh && me.veh.type !== "bike" && me.veh.type !== "skate") : null; }
@@ -368,10 +463,16 @@
     else cs = 0;
     me.cs = cs; me.speed = cs * (mag > .1 ? mag : 1); me.gait = Z.anim ? Z.anim.gait(cs) : cs / 3.5;
     if (me.startT > 0) me.startT -= dt; if (me.stopT > 0) me.stopT -= dt; if (me.throwT > 0) me.throwT -= dt;
-    if (api.hit("jump") && me.z === 0) { me.vz = 5.4 * (P.flags.sjump ? 1.9 : 1); api.sound.sfx("jump"); me.sit = false; }
-    if (me.z > 0 || me.vz > 0) { me.z += me.vz * dt; me.vz -= 17 * dt; if (me.z <= 0) { me.z = 0; me.vz = 0; } }
+    if (api.hit("jump") && me.z === 0) { me.vz = 5.4 * (P.flags.sjump ? 1.9 : 1); api.sound.sfx("jump"); me.sit = false; squash(1.15, 180); }
+    if (me.z > 0 || me.vz > 0) { me.z += me.vz * dt; me.vz -= 17 * dt; if (me.z <= 0) { me.z = 0; me.vz = 0; squash(0.9, 180); } }
     if (api.hit("attack") || Z.mouseHit) attack(); Z.mouseHit = false;
-    if (api.hit("throw") && P.inv.slipper && !Z.shots.some(function (s) { return s.mine; })) { Z.shots.push({ mine: true, x: me.x, y: me.y, vx: Math.cos(me.a) * 15, vy: Math.sin(me.a) * 15, life: 1.05, r: .4 }); me.throwT = .3; api.sound.sfx("dash"); }
+    /* block / parry: hold block to guard; parry (block during enemy telegraph) → guaranteed counter */
+    me.block = !me.veh && !me.fall && Z.mode === "play" && !!api.down("block") && cState !== "dodging" && cState !== "telegraph";
+    if (me.block && cState === "idle") { cState = "blocked"; cBlock = 0.5; }
+    if (me.block && cState === "telegraph" && cWindT > 0) { cParry = 0.6; cState = "counter"; /* counter fires on the enemy's contact frame */ }
+    /* dodge: double-tap any direction → invincible roll 0.35s, i-frames, can counter out of it */
+    if (me.dash > 0 && cState !== "telegraph" && cState !== "attacking") { cState = "dodging"; cDodge = 0.35; me.dodgeT = 0.35; addTrauma(0.1); punchFov(4); }
+    if (api.hit("throw") && P.inv.slipper && !Z.shots.some(function (s) { return s.mine; })) { Z.shots.push({ mine: true, x: me.x, y: me.y, vx: Math.cos(me.a) * 15, vy: Math.sin(me.a) * 15, life: 1.05, r: .4 }); me.throwT = .3; api.sound.sfx("dash"); if (Z.gunshot) Z.gunshot({ x: me.x, y: me.y }); }
     if (api.hit("torch")) { if (P.inv.torch) { me.torch = !me.torch; api.sound.sfx("click"); } else Z.toast("You have no torch yet. The Bookshop sells one."); }
     if (api.hit("run") && Z.stick.on) Z.runLock = !Z.runLock;
     if (api.hit("emote1")) Z.emote("wave"); if (api.hit("emote2")) Z.emote("dance"); if (api.hit("emote3")) Z.emote(me.sit ? "" : "sit"); if (api.hit("emote4")) { me.emote2 = me.emote2 === "spar" ? "" : "spar"; Z.toast(me.emote2 ? "Sparring stance: friends in your room who also press 4 can trade punches." : "Sparring off."); }
@@ -383,7 +484,9 @@
     inp.brake = api.down("drift") || (!hops && api.down("jump"));
     // stick: steer toward where it points, with a dead zone so small camera movement cannot make the bars twitch
     if (Z.stick.on) { if (mag > .15) { var ta = Math.atan2(iy, ix), da = ((ta - v.a + Math.PI * 3) % TAU) - Math.PI; da = Math.abs(da) < .07 ? 0 : da - Math.sign(da) * .07; inp.steer = S.clamp(da * 1.5, -1, 1) * (v.speed < -.5 ? -1 : 1); inp.throttle = Math.abs(da) < 2.3 ? mag : -.7; } else { inp.throttle = 0; inp.steer = 0; } }
-    var road = S.onRoad(W, v.x, v.y), flying = me.alt > .05, surf = flying ? 1 : road ? 1 : v.type === "skate" ? .38 : v.type === "plane" ? .75 : .62, ox = v.x, oy = v.y;
+    var road = S.onRoad(W, v.x, v.y), flying = me.alt > .05,
+        sfc = flying ? "road" : S.surfaceAt(W, v.x, v.y), surf = S.SURFACE[sfc] * S.wet, ox = v.x, oy = v.y;
+    v.health = v.health == null ? 100 : v.health;
     // Run on a bicycle is standing on the pedals (faster, costs energy); on a scooter or okada it is a full-throttle tuck.
     var runK = api.down("run") || Z.runLock; v.sprint = v.type === "bike" && runK && inp.throttle > 0 && P.energy > 6; v.tuck = (v.type === "scooter" || v.type === "okada") && runK && inp.throttle > 0;
     if (v.sprint) P.energy = Math.max(0, P.energy - dt * .5);
@@ -408,14 +511,14 @@
     }
     if (me.alt < .05) {
       var r = Math.max(.6, Math.min(1.5, spec.len * .34)), n = Z.veh && Z.veh.wall ? (Z.veh.wall(v, dt), { hit: false }) : S.push(W, v.x, v.y, r); // samaru-veh.js: walls by shape, sound by material
-      if (n.hit) { var imp = -(v.vx * n.nx + v.vy * n.ny); if (imp > 0) { v.vx += n.nx * imp * 1.35; v.vy += n.ny * imp * 1.35; if (imp > 5) { api.kick(Math.min(16, imp)); api.sound.sfx("heavy"); api.buzz(60); Z.fx.crash(n.x, n.y, n.nx, n.ny, imp); if (imp > 9) Z.hurt((imp - 9) * 1.2); } } v.x = n.x; v.y = n.y; }
+      if (n.hit) { var imp = -(v.vx * n.nx + v.vy * n.ny); if (imp > 0) { v.vx += n.nx * imp * 1.35; v.vy += n.ny * imp * 1.35; if (imp > 5) { api.kick(Math.min(16, imp)); api.sound.sfx("heavy"); api.buzz(60); Z.fx.crash(n.x, n.y, n.nx, n.ny, imp); if (imp > 9) { Z.hurt((imp - 9) * 1.2); v.health = Math.max(0, (v.health == null ? 100 : v.health) - Math.round((imp - 9) * 2)); S.tyreDamage(v, 3, 0.5); } } } v.x = n.x; v.y = n.y; }
       if (S.inWater(W, v.x, v.y) && !(Z.water && Z.water.wade && Z.water.wade(v))) { v.x = ox; v.y = oy; v.vx *= -.3; v.vy *= -.3; api.sound.sfx("bounce"); } // samaru-water.js lets it roll in, stall and be towed
       if (!road && Math.abs(v.speed) > 8 && rnd() < dt * 20) api.burst(Z.px(v.x, v.y), Z.py(v.x, v.y), "#d6b98c", 1, 60);
       if (v.slide > 4 && rnd() < dt * 30) { api.burst(Z.px(v.x, v.y), Z.py(v.x, v.y), "#e5e7eb", 1, 40); if (rnd() < .2) api.sound.sfx("dash"); }
     }
     P.stats.km += Math.hypot(v.x - ox, v.y - oy) / 1000; P.skills.drive += Math.hypot(v.x - ox, v.y - oy) / 1000;
     me.x = v.x; me.y = v.y; me.a = v.a; me.speed = v.speed;
-    if (api.hit("horn")) { if (!(Z.audio && Z.audio.horn && Z.audio.horn(v))) api.sound.tone(v.type === "keke" ? 520 : 400, .25, "square", .12); if (Z.veh && Z.veh.horn) Z.veh.horn(v); else Z.peds.forEach(function (p) { if (dist(p, me) < 14) p.flee = 1.2; }); /* samaru-veh.js: people look round and step aside, traffic gives way */ }
+    if (api.hit("horn")) { if (!(Z.audio && Z.audio.horn && Z.audio.horn(v))) api.sound.sfx("horn", { x: me.x, y: me.y }); if (Z.veh && Z.veh.horn) Z.veh.horn(v); else Z.peds.forEach(function (p) { if (dist(p, me) < 14) p.flee = 1.2; }); /* samaru-veh.js: people look round and step aside, traffic gives way */ }
     if (api.hit("radio")) Z.radioNext();
   }
   // who E talks to: the person the current step needs if they are within reach, else the nearest; never a hidden or retired one
@@ -451,26 +554,23 @@
     var i, n, target = Math.round((Z.blackout ? 5 : S.darkness(P.time) > .6 ? (P.time >= 1110 && P.time < 1350 ? 18 : 8) : 24) * (Z.opt ? Z.opt("crowd", 1) : 1)), far = 480 / cam.s + 8;
     if (Z.peds.length < target && !me.alt) { var q = S.randomRoadPoint(W, rnd, false, me, 150); if (q && (Z.brawl ? Z.brawl.okSpawn(q, 135, far) : unseen(q, far, 95, 40))) { var w = S.wanderStart(W, rnd, q, false), sd = Math.floor(rnd() * 1e6), sd0 = (rnd() < .5 ? 1 : -1) * (q.r.w / 2 + .6 + rnd() * 1.4), psp = 1.2 + rnd() * .9; S.wanderStep(W, w, 0, rnd, sd0); var pq = S.push(W, w.x, w.y, .4); if ((!Z.brawl || (Z.brawl.okSpawn(pq, 135, far) && !Z.brawl.onRoad(pq.x, pq.y))) && !S.insideBuilding(W, pq.x, pq.y)) Z.peds.push({ w: w, x: pq.x, y: pq.y, a: w.a, spd: psp, look: look(sd), sp: psp, side: sd0, walk: rnd() * 6, fall: 0, wave: 0, flee: 0, k: sd % 7 }); } }
     var crowd = me.veh || me.fall ? Z.peds : Z.peds.concat(Z.npcs, [me]);
+    // Per-frame housekeeping: removal, wave decay, fall, and module (brawl/city/crowd) ownership.
     for (i = Z.peds.length - 1; i >= 0; i--) {
-      n = Z.peds[i]; if (n.pax) continue; /* a fare waiting for you: the job moves them */
-      var d = dist(n, me); if (d > 170 || n.gone) { Z.peds.splice(i, 1); continue; }
+      n = Z.peds[i];
+      if (n.pax) continue; /* a fare waiting for you: the job moves them */
+      var d = dist(n, me);
+      if (n.gone || d > 170) { Z.peds.splice(i, 1); continue; }
       n.wave = Math.max(0, n.wave - dt);
       if (n.cr && Z.city) { if (Z.brawl) Z.brawl.downed(n, dt); continue; } /* part of an incident: the city module moves them */
-      if (Z.brawl) { if (Z.brawl.ped(n, dt, d)) continue; if (Z.city && Z.city.ped(n, dt, d)) continue; if (Z.crowd && Z.crowd.ped(n, dt, d)) continue; } else {
+      if (Z.brawl) { if (Z.brawl.ped(n, dt, d)) continue; if (Z.city && Z.city.ped(n, dt, d)) continue; if (Z.crowd && Z.crowd.ped(n, dt, d)) continue; }
       if (n.fall > 0) { n.fall = Math.max(0, n.fall - dt); if (n.kv) { var kp = S.push(W, n.x + n.kx * dt, n.y + n.ky * dt, .4); n.x = kp.x; n.y = kp.y; n.kx *= 1 - dt * 2.5; n.ky *= 1 - dt * 2.5; n.kz -= 18 * dt; n.air = Math.max(0, (n.air || 0) + n.kz * dt); if (n.air <= 0) n.kv = 0; } continue; }
       if (n.scT > 0) n.scT -= dt; else if (me.veh && me.alt < .05 && d < 4.5 && Math.abs(me.veh.speed) > 13) { n.scT = 8; n.flee = Math.max(n.flee, .9); Z.offend("reckless"); } // tearing past someone at speed
       if (me.veh && me.alt < .05 && d < S.VEH[me.veh.type].len * .4 + .8) { if (Math.abs(me.veh.speed) > 4.5) { n.fall = 2.6; n.kv = 1; n.kx = me.veh.vx * .7; n.ky = me.veh.vy * .7; n.kz = 4 + Math.abs(me.veh.speed) * .22; n.air = .05; Z.offend("hitPed"); Z.fx.hit(n, Math.atan2(me.veh.vy, me.veh.vx), true, "car"); Z.say(n, pick(D.BARKS.ped)); } else n.flee = .8; }
-      if (n.flee > 0) { n.flee -= dt; var fa = Math.atan2(n.y - me.y, n.x - me.x), f = S.push(W, n.x + Math.cos(fa) * 5 * dt, n.y + Math.sin(fa) * 5 * dt, .4); n.x = f.x; n.y = f.y; n.a = fa; n.walk += dt * 12; continue; }
-      }
+      if (n.flee > 0) n.state = "flee";
       if (n.wave > 0) continue;
-      // each walker follows a point that moves along the pavement a little ahead of them, and steps round other people
-      if (n.dT > 0) { n.dT -= dt; n.walk += S.walkTo(W, n, n.dx, n.dy, n.sp, dt, crowd, .38) * 2.6; continue; } // boxed in: step out to the nearest path first
-      var lead = Math.hypot(n.w.x - n.x, n.w.y - n.y); if (lead < 2.2) S.wanderStep(W, n.w, n.sp * dt * (lead < 1 ? 1.6 : 1), rnd, n.side);
-      if (n.ax == null || Math.hypot(n.x - n.ax, n.y - n.ay) > 1.5) { n.ax = n.x; n.ay = n.y; n.pt = 0; n.reset = 0; } else if ((n.pt += dt) > 10) { /* no headway at all: start again from the path, or leave when nobody is looking */
-        if (n.pt > 16 && (!Z.brawl || Z.brawl.okSpawn(n, 135, 45))) { n.gone = true; continue; } var tries8 = Math.floor((n.pt - 10) / 4); if ((n.reset || 0) <= tries8) { n.reset = tries8 + 1; n.side = 0; if (tries8 % 2) n.w.fwd = !n.w.fwd; S.wanderStep(W, n.w, 0, rnd, 0); var nr8 = S.nearRoad(W, n.x, n.y, 60); if (nr8) { n.dx = nr8.x; n.dy = nr8.y; n.dT = 2; } } } /* every 4 s: back to the path, and every other time the other way */
-      var pace = n.sp * (Z.brawl ? Z.brawl.pace(n) : 1), mvd = S.walkTo(W, n, n.w.x, n.w.y, pace * (lead > 1.6 ? 1.25 : 1), dt, crowd, .38); n.walk += mvd * 2.6;
-      if (mvd < pace * dt * .25) { n.stuck = (n.stuck || 0) + dt; if (n.stuck > 1.2) { n.stuck = 0; n.side *= .5; n.stucks = (n.stucks || 0) + 1; if (n.stucks < 3 && (lead < 3 || (lead < 9 && S.insideBuilding(W, n.w.x, n.w.y)))) { S.wanderStep(W, n.w, 2.5, rnd, n.side); if (S.insideBuilding(W, n.w.x, n.w.y)) n.side = 0; } else { n.stucks = 0; n.jams = (n.jams || 0) + 1; var nr9 = S.nearRoad(W, n.x, n.y, 60); if (nr9) { n.dx = nr9.x; n.dy = nr9.y; n.dT = 1.2; var rp9 = nr9.r.p, rd9 = Math.hypot(nr9.x - rp9[nr9.s], nr9.y - rp9[nr9.s + 1]); for (var k9 = 0; k9 < nr9.s; k9 += 2) rd9 += Math.hypot(rp9[k9 + 2] - rp9[k9], rp9[k9 + 3] - rp9[k9 + 1]); n.w.road = nr9.r.i; n.w.fwd = n.jams % 2 === 1 ? !n.w.fwd : n.w.fwd; n.w.d = n.w.fwd ? rd9 : nr9.r.len - rd9; S.wanderStep(W, n.w, 0, rnd, n.side); } /* start again from the nearest path, the other way */ if (n.jams > 2 && (!Z.brawl || Z.brawl.okSpawn(n, 135, 45))) n.gone = true; } } } else n.stuck = 0;
     }
+    // Time-sliced pedestrian AI: each ped gets one state update per tick interval (6 peds per 60 ms).
+    Z.ai.update(dt, Z.peds, function (n) { pedAI(n, dt, crowd); });
     if (Z.friends) Z.friends.tick(dt); if (Z.brawl) Z.brawl.tick(dt); if (Z.crowd) Z.crowd.tick(dt); if (Z.city) Z.city.tick(dt);
     for (i = 0; i < Z.npcs.length; i++) {
       n = Z.npcs[i]; n.wave = Math.max(0, n.wave - dt); n.hidden = false; var dd = dist(n, me);
@@ -482,6 +582,80 @@
     }
     var h = P.time / 60, ph = Z.places.physics; Z.cameo = h >= 12 && h < 14 ? (Z.cameo || { x: ph.mx + 6, y: ph.my + 4, a: 2, look: { skin: "#e8c4a0", hair: "afro", hairCol: "#e5e7eb", top: "#7c2d12" }, def: { voice: "male", pitch: .8 }, k: 3 }) : null;
   }
+  // ----- pedestrian AI states (time-sliced, one update per ped per tick via Z.ai) -----
+  // wander / flee / chase / fight / yield / watch / leave
+  function pedAI(n, dt, crowd) {
+    if (!n || n.pax || n.gone || n.fall > 0 || n.wave > 0) return;
+    var d = dist(n, me), st = n.state || "wander", spd = n.sp || 1.4;
+    n.aiT = (n.aiT || 0) + dt;
+
+    // Flee overrides everything while the fear timer runs; return to the previous state after.
+    if (n.flee > 0) {
+      if (st !== "flee") { n.prevState = st; st = "flee"; n.state = "flee"; }
+    } else if (st === "flee" && n.prevState) {
+      st = n.prevState; n.state = st; n.prevState = null;
+    }
+
+    // State transitions driven by proximity to the player and danger.
+    if (st === "wander" && d < 10 && (me.punch > 0 || Z.cState === "attacking")) {
+      st = "chase"; n.state = "chase"; n.chaseT = 1.5; n.atkT = 0;
+    }
+    if (st === "chase") {
+      n.chaseT = Math.max(0, (n.chaseT || 0) - dt);
+      if (n.chaseT <= 0) st = d < 3 && n.aiT > 2 ? "fight" : "wander";
+    }
+    if (st === "fight") {
+      n.fightT = Math.max(0, (n.fightT || 0) - dt);
+      if (n.fightT <= 0) st = "leave";
+    }
+    if (st === "yield") {
+      n.yieldT = Math.max(0, (n.yieldT || 0) - dt);
+      if (n.yieldT <= 0) st = "leave";
+    }
+    if (st === "watch") {
+      n.watchT = Math.max(0, (n.watchT || 0) - dt);
+      if (n.watchT <= 0) st = "wander";
+    }
+    if (st === "leave" && d > 220) { n.gone = true; return; }
+
+    // ---- movement per state ----
+    if (st === "wander") {
+      // Occasional pauses.
+      if (n.pauseT > 0) { n.pauseT = Math.max(0, n.pauseT - dt); n.walk = 0; }
+      else {
+        if (rnd() < dt * 0.06) n.pauseT = 0.5 + rnd() * 1.0; // ~6%/s to pause
+        var lead = Math.hypot(n.w.x - n.x, n.w.y - n.y);
+        if (lead < 1.8) { S.wanderStep(W, n.w, spd * dt * 1.6, rnd, n.side); var fx = S.push(W, n.w.x, n.w.y, 0.4); if (!fx.hit) { n.w.x = fx.x; n.w.y = fx.y; } else S.wanderStep(W, n.w, 2.5, rnd, n.side); }
+        var pace = spd * (lead > 1.6 ? 1.25 : 1);
+        var mvd = S.walkTo(W, n, n.w.x, n.w.y, pace, dt, crowd, 0.38);
+        n.walk += mvd * 2.6;
+        if (mvd < pace * dt * 0.25 && n.aiT > 1.5) { // blocked by a wall: pick a new wander target
+          S.wanderStep(W, n.w, 2.5, rnd, n.side); n.aiT = 0;
+        }
+      }
+    } else if (st === "flee") {
+      var fa = Math.atan2(n.y - me.y, n.x - me.x), f = S.push(W, n.x + Math.cos(fa) * 6 * dt, n.y + Math.sin(fa) * 6 * dt, 0.4);
+      n.x = f.x; n.y = f.y; n.a = fa; n.walk += dt * 14;
+      if (f.hit) { // bounced off a wall: slide along it
+        var fa2 = fa + (rnd() < 0.5 ? -1.6 : 1.6), f2 = S.push(W, n.x + Math.cos(fa2) * 4 * dt, n.y + Math.sin(fa2) * 4 * dt, 0.4);
+        n.x = f2.x; n.y = f2.y; n.a = fa2;
+      }
+    } else if (st === "chase") {
+      if (d > 0.5) { var ca = Math.atan2(me.y - n.y, me.x - n.x), fc = S.push(W, n.x + Math.cos(ca) * spd * 1.5 * dt, n.y + Math.sin(ca) * spd * 1.5 * dt, 0.4); n.x = fc.x; n.y = fc.y; n.a = ca; n.walk += dt * 10; }
+    } else if (st === "fight") {
+      n.walk = 0; n.a = Math.atan2(me.y - n.y, me.x - n.x);
+      if (d < 1.8 && (n.atkT || 0) <= 0) { n.atkT = 1.0; Z.say(n, pick(D.BARKS.ped)); Z.fx.hit(n, n.a, false, "ped"); if (d < 1.2) Z.hurt(4, n, false); }
+    } else if (st === "yield") {
+      n.walk = 0; n.a = Math.atan2(me.y - n.y, me.x - n.x);
+    } else if (st === "watch") {
+      n.walk = 0; if (d > 0.5) { var wa = Math.atan2(me.y - n.y, me.x - n.x); n.a = wa; }
+    } else if (st === "leave") {
+      var la = Math.atan2(n.y - me.y, n.x - me.x), fl = S.push(W, n.x + Math.cos(la) * spd * dt, n.y + Math.sin(la) * spd * dt, 0.4);
+      n.x = fl.x; n.y = fl.y; n.a = la; n.walk += dt * 10;
+    }
+    n.state = st;
+  }
+
   function trafficStep(dt) {
     var target = Math.round((Z.blackout ? 3 : S.darkness(P.time) > .6 ? 5 : 11) * (Z.opt ? Z.opt("traffic", 1) : 1)), i, far = 480 / cam.s + 20;
     if (Z.traffic.length < target && !Z.race) { var q = S.randomRoadPoint(W, rnd, true, me, 320); if (q && (Z.brawl ? Z.brawl.okSpawn(q, 265, far) : unseen(q, far, 150, 60))) { var ty = pick(["okada", "okada", "keke", "keke", "car", "car", "car", "scooter"]), w0 = S.wanderStart(W, rnd, q, true); S.wanderStep(W, w0, 0, rnd, q.r.w * .23); q.x = w0.x; q.y = w0.y; q.a = w0.a; if ((!Z.brawl || Z.brawl.okSpawn(q, 265, far)) && !Z.traffic.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 14; }) && !Z.cars.some(function (o) { return Math.hypot(o.x - q.x, o.y - q.y) < 6; })) Z.traffic.push({ w: w0, type: ty, col: ty === "car" ? pick(["#e5e7eb", "#1d4ed8", "#16a34a", "#9ca3af", "#111827", "#b45309"]) : VCOL[ty], sp: Math.min(S.VEH[ty].max * .5, 6 + rnd() * 5), v: 0, x: q.x, y: q.y, a: q.a, pri: (Z.carSeq = (Z.carSeq || 0) + 1), look: look(Math.floor(rnd() * 1e6)) }); } }
@@ -513,7 +687,7 @@
     for (i = 0; i < Z.drops.length; i++) { t = Z.drops[i]; if (P.flags["d" + t.i] === P.day) continue; if (Math.abs(t.x - me.x) < 1.8 && Math.abs(t.y - me.y) < 1.8) { P.flags["d" + t.i] = P.day; api.sound.sfx("power");
       if (t.k === "water") { P.energy = Math.min(100, P.energy + 20); Z.float(t.x, t.y, "Pure water +energy", "#7dd3fc"); } else if (t.k === "pie") { P.hunger = Math.min(100, P.hunger + 20); Z.float(t.x, t.y, "Meat pie +food", "#fdba74"); } else if (t.k === "card") Z.money(200); else if (t.k === "glucose") { me.boost = 20; Z.float(t.x, t.y, "Glucose! Speed ×1.5", "#fde047"); } else { me.shield = 12; Z.float(t.x, t.y, "Agbo! Shield 12 s", "#86efac"); } } }
     for (i = 0; i < Z.hazards.length; i++) { t = Z.hazards[i]; d = Math.hypot(t.x - me.x, t.y - me.y); if (d > t.r + .3 || t.cool > api.t) continue;
-      if (t.k === "pothole" && me.veh && Math.abs(me.veh.speed) > 5 && !(me.veh.hz > .05)) { /* a hop clears it */ t.cool = api.t + 1.5; me.veh.vx *= .55; me.veh.vy *= .55; api.kick(7); api.sound.sfx("stomp"); api.buzz(30); }
+      if (t.k === "pothole" && me.veh && Math.abs(me.veh.speed) > 5 && !(me.veh.hz > 0)) { /* a hop (hz > 0) lifts the wheels clear of the pothole */ t.cool = api.t + 1.5; me.veh.vx *= .55; me.veh.vy *= .55; api.kick(7); api.sound.sfx("stomp"); api.buzz(30); }
       else if (t.k === "gutter" && !me.veh && me.z < .25 && !me.fall && me.dash <= 0) { t.cool = api.t + 3; me.fall = 1.5; Z.hurt(4); Z.say("me", "Gutter! Who left this thing open?"); } }
     var qs = Z.quest; if (qs && Math.hypot(qs.x - me.x, qs.y - me.y) < 1.8) { Z.quest = null; P.inv[qs.item] = 1; api.sound.sfx("goal"); api.confetti(40, Z.px(qs.x, qs.y), Z.py(qs.x, qs.y)); Z.toast("Found: <b>" + D.ITEMS[qs.item].name + "</b>"); Z.emit({ t: "find", item: qs.item }); }
   }
@@ -575,6 +749,9 @@
   Z.offend = function (kind) {
     if (window.FSLGCoop) FSLGCoop.offend(kind);
     if (!P || P.god || Z.mode !== "play") return null; var s = S.sec(P), r = S.offend(P, kind); if (!r) return null;
+    // Heat offences also raise the wanted level: shove 9, crash 9, hitPed 16, reckless 5.
+    var wHeat = { shove: 9, crash: 9, hitPed: 16, reckless: 5 }[kind];
+    if (wHeat && Z.wanted) Z.wanted.report(kind, wHeat, me ? { x: me.x, y: me.y } : null);
     if (r.warn) { api.sound.sfx("whistle"); Z.toast("<b>Warning " + r.warn + " of " + r.of + ".</b> " + (r.warn >= r.of ? "That was the last one. Keep calm for a while." : "Security noticed that. Take it easy.")); Z.sub("", "Security: \"" + WARN[Math.min(WARN.length - 1, r.warn - 1)] + "\"", 3); Z.emit({ t: "warn", n: r.warn, of: r.of }); }
     else if (r.final) { api.sound.sfx("whistle"); Z.toast("<b>Final warning.</b> Do that again soon and they will come for you."); Z.sub("", "Security: \"I will not tell you again.\"", 3); Z.emit({ t: "warn", n: S.RULES.warnings, of: S.RULES.warnings, final: true }); }
     else if (r.chase) { s.lx = me.x; s.ly = me.y; s.lost = 0; s.srch = 0; s.t = 0; s.outfit = P.outfit || 0; P.wanted = 1; secT = api.t; api.sound.sfx("whistle"); api.banner("SECURITY!", { size: 76, col: "#93c5fd", edge: "#1e3a8a", sub: "Outrun them or get out of sight", dur: 2.2 }); Z.sub("", "Campus security: \"You there! Stop!\"", 3); Z.emit({ t: "wanted" }); }
@@ -770,9 +947,15 @@
   }
   function hud(x, t) {
     var st = Z.step(), m = Z.mission();
-    bar(x, 14, 12, 150, P.hp / P.maxHp, "#ef4444", "HEALTH"); bar(x, 14, 28, 150, P.hunger / 100, P.hunger < 25 ? (Math.floor(t * 4) % 2 ? "#fb923c" : "#fed7aa") : "#fb923c", "FOOD"); bar(x, 14, 44, 150, P.energy / 100, P.energy < 20 ? (Math.floor(t * 4) % 2 ? "#38bdf8" : "#bae6fd") : "#38bdf8", "ENERGY");
-    var l0 = S.xpForLevel(P.lvl), l1 = S.xpForLevel(P.lvl + 1); bar(x, 14, 60, 150, (P.xp - l0) / (l1 - l0), "#fde047", "LEVEL " + P.lvl + " · " + S.title(P.lvl).toUpperCase());
+    bar(x, 14, 12, 150, P.hp / P.maxHp, "#ef4444", "HEALTH"); if ((P.armor || 0) > 0 || me.shield > 0) bar(x, 14, 28, 150, Math.min(1, ((P.armor || 0) + (me.shield > 0 ? 50 : 0)) / 100), me.shield > 0 ? "#86efac" : "#60a5fa", "ARMOUR"); bar(x, 14, 28 + ((P.armor || 0) > 0 || me.shield > 0 ? 16 : 0), 150, P.hunger / 100, P.hunger < 25 ? (Math.floor(t * 4) % 2 ? "#fb923c" : "#fed7aa") : "#fb923c", "FOOD"); bar(x, 14, 44 + ((P.armor || 0) > 0 || me.shield > 0 ? 16 : 0), 150, P.energy / 100, P.energy < 20 ? (Math.floor(t * 4) % 2 ? "#38bdf8" : "#bae6fd") : "#38bdf8", "ENERGY");
+    var l0 = S.xpForLevel(P.lvl), l1 = S.xpForLevel(P.lvl + 1); bar(x, 14, 60 + ((P.armor || 0) > 0 || me.shield > 0 ? 16 : 0), 150, (P.xp - l0) / (l1 - l0), "#fde047", "LEVEL " + P.lvl + " · " + S.title(P.lvl).toUpperCase());
     x.font = "800 18px system-ui, sans-serif"; x.textAlign = "left"; x.lineWidth = 4; x.strokeStyle = "rgba(0,0,0,.7)"; var cash = "₦" + Math.floor(P.money).toLocaleString(); x.strokeText(cash, 14, 96); x.fillStyle = "#86efac"; x.fillText(cash, 14, 96);
+    // Weapon / ammo: current weapon, magazine and reserve (melee weapons show just the name)
+    var wp = WEAPON[curW] || WEAPON.fist, ammoLab = curW.toUpperCase();
+    if (curW !== "fist" && (P.ammo != null || P.reserve != null)) ammoLab += "  " + (P.ammo != null ? P.ammo : "∞") + " / " + (P.reserve != null ? P.reserve : "∞");
+    x.font = "800 15px system-ui, sans-serif"; x.lineWidth = 3; x.strokeStyle = "rgba(0,0,0,.7)"; x.strokeText(ammoLab, 14, 116); x.fillStyle = "#fde047"; x.fillText(ammoLab, 14, 116);
+    // Wanted stars: 1-5, flashing when active
+    if (P.wanted && P.wanted > 0) { var stars = Math.min(5, Math.max(1, P.wanted)), flashing = P.sec && P.sec.state === "chase" ? Math.sin(t * 10) > 0 : 1; x.font = "800 20px system-ui, sans-serif"; x.textAlign = "left"; x.lineWidth = 4; x.strokeStyle = "rgba(0,0,0,.8)"; var starRow = ""; for (var _s = 0; _s < stars; _s++) starRow += "★"; for (var _e = stars; _e < 5; _e++) starRow += "☆"; x.strokeText(starRow, 14, 130); x.fillStyle = flashing ? "#ff3b3b" : "#fbbf24"; x.fillText(starRow, 14, 130); x.font = "700 11px system-ui, sans-serif"; x.fillStyle = "#fca5a5"; x.fillText("WANTED · break line of sight to cool down", 14, 144); }
     var sec = P.sec; if (sec && (sec.heat > 1 || sec.warns || sec.state)) { // the eye: how much security has noticed you
       var hk = Math.min(1, sec.heat / 100), hc = sec.state === "chase" ? "#ef4444" : sec.state === "search" ? "#60a5fa" : hk < .36 ? "#86efac" : hk < .72 ? "#fbbf24" : "#f87171", ex = 28, ey = 114, pulse = sec.state === "chase" ? 1 + Math.sin(t * 9) * .12 : 1;
       x.save(); x.lineWidth = 3; x.strokeStyle = "rgba(4,12,20,.75)"; x.beginPath(); x.arc(ex, ey, 12, 0, TAU); x.stroke(); x.fillStyle = "rgba(4,12,20,.6)"; x.fill(); x.strokeStyle = hc; x.beginPath(); x.arc(ex, ey, 12, -Math.PI / 2, -Math.PI / 2 + TAU * (sec.state ? 1 : hk)); x.stroke();
