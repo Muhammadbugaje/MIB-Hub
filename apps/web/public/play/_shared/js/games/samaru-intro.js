@@ -153,7 +153,7 @@
   function cast(id, npcId) { var d = (D.NPCS || []).filter(function (n) { return n.id === npcId; })[0] || {}; return person(id, d.name || "Friend", { skin: d.skin || "#6b4226", hair: d.hair || "low", hairCol: d.hairCol, top: d.top || "#0ea5e9", voice: d.voice, mode: "tee" }); }
   function at(n, x, y, a) { if (!n) return n; var f = S.push(W(), x, y, .5); n.x = n.hx = f.x; n.y = n.hy = f.y; if (a != null) n.a = a; return n; }
   function shade(hex, k) { var v = parseInt(String(hex).replace("#", ""), 16); if (!isFinite(v)) return hex; var c = [v >> 16 & 255, v >> 8 & 255, v & 255].map(function (q) { return Math.max(0, Math.min(255, Math.round(q * k))); }); return "#" + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1); }
-  function walkTo(n, x, y, sp, dt) { var dx = x - n.x, dy = y - n.y, d = Math.hypot(dx, dy); if (d < .08) { n.spd = 0; return 0; } var s = Math.min(d, sp * dt); n.x += dx / d * s; n.y += dy / d * s; n.hx = n.x; n.hy = n.y; n.a = Math.atan2(dy, dx); n.spd = sp; n.walk = (n.walk || 0) + s; return d - s; }
+  function walkTo(n, x, y, sp, dt) { var dx = x - n.x, dy = y - n.y, d = Math.hypot(dx, dy); if (d < .08) { n.spd = 0; return 0; } var s = Math.min(d, sp * dt); var nx = n.x + dx / d * s, ny = n.y + dy / d * s; var f = S.push(W(), nx, ny, .45); n.x = f.x; n.y = f.y; n.hx = n.x; n.hy = n.y; n.a = Math.atan2(dy, dx); n.spd = sp; n.walk = (n.walk || 0) + s; return Math.hypot(f.x - n.x, f.y - n.y); }
   function face(n, o) { if (n && o) n.a = Math.atan2(o.y - n.y, o.x - n.x); }
   var VCOL = { bike: "#2563eb", okada: "#dc2626", keke: "#facc15", car: "#1d4ed8", sport: "#ef4444", plane: "#f59e0b", scooter: "#10b981" };
   function vehicle(type, x, y, a, col) { var c = { id: Z.cars.length, type: type, x: x, y: y, a: a || 0, vx: 0, vy: 0, speed: 0, col: col || VCOL[type] || "#e5e7eb", hx: x, hy: y, ha: a || 0, free: false, intro: true }; Z.cars.push(c); I.tcars.push(c); return c; }
@@ -241,7 +241,8 @@
     switch (I.k) {
       case 0: { // the car drives through the gate and parks by the lodge
         var d = dist(c, I.park), a = Math.atan2(I.park.y - c.y, I.park.x - c.x); c.speed = Math.max(1.2, Math.min(11, d * .55)); if (d < .6) c.speed = 0;
-        c.a += ((((a - c.a) % TAU) + TAU * 1.5) % TAU - Math.PI) * Math.min(1, dt * 3); c.vx = Math.cos(c.a) * c.speed; c.vy = Math.sin(c.a) * c.speed; c.x += c.vx * dt; c.y += c.vy * dt;
+        c.a += ((((a - c.a) % TAU) + TAU * 1.5) % TAU - Math.PI) * Math.min(1, dt * 3); c.vx = Math.cos(c.a) * c.speed; c.vy = Math.sin(c.a) * c.speed;
+        var f = S.push(W(), c.x + c.vx * dt, c.y + c.vy * dt, 1.4); c.x = f.x; c.y = f.y;
         want(c.x + I.perp.x * 9 - I.dir.x * 6, 3.2, c.y + I.perp.y * 9 - I.dir.y * 6, c.x + I.dir.x * 3, 1, c.y + I.dir.y * 3);
         if (I.t > 6.6 && !I.saidDrive) { I.saidDrive = 1; say("drive"); }
         if (d < .6 && I.t > 7.5 && I.saidDrive && !busy()) { c.speed = 0; c.vx = c.vy = 0; kstep(1); }
