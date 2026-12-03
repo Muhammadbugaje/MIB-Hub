@@ -10,9 +10,28 @@ import { defineMiddleware } from "astro:middleware";
 import { auth } from "./lib/auth.ts";
 import { repos } from "./lib/db.ts";
 import type { Viewer } from "./lib/guard.ts";
+import { clientKey, rateLimited } from "./lib/http.ts";
 import { effectivePermissions } from "./lib/permissions.ts";
 
 const GUEST: Viewer = { user: null, role: "guest", permissions: effectivePermissions("guest") };
+
+/**
+ * Attempts allowed per client per window on the auth forms.
+ *
+ * The auth pages call `auth.api.*` directly instead of going through Better
+ * Auth's `/api/auth/*` router, so the router's own limiter never sees them —
+ * which left unlimited password guessing, account spam and reset-email
+ * flooding open. The limit is applied here instead, keyed by IP + path.
+ *
+ * The buckets live in this isolate's memory, so on Cloudflare each isolate
+ * counts on its own: enough to blunt an attack, not a global guarantee.
+ */
+const AUTH_LIMITS: Record<string, { limit: number; windowMs: number }> = {
+  "/auth/sign-in": { limit: 12, windowMs: 10 * 60_000 },
+  "/auth/register": { limit: 5, windowMs: 60 * 60_000 },
+  "/auth/forgot-password": { limit: 5, windowMs: 15 * 60_000 },
+  "/auth/reset-password": { limit: 10, windowMs: 15 * 60_000 },
+};
 
 export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.viewer = GUEST;
@@ -24,6 +43,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const origin = context.request.headers.get("origin");
   if (unsafe && origin && origin !== context.url.origin) {
     return new Response("Cross-site request blocked.", { status: 403 });
+  }
+
+  // Throttle the auth forms before any database work happens.
+  const path = context.url.pathname.replace(/\/+$/, "") || "/";
+  const limit = unsafe ? AUTH_LIMITS[path] : undefined;
+  if (limit) {
+    const who = clientKey(context.request, context.clientAddress);
+    if (rateLimited(`auth|${path}|${who}`, limit.limit, limit.windowMs)) {
+      return new Response("Too many attempts. Please wait a few minutes before trying again.", {
+        status: 429,
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "no-store",
+          "retry-after": String(Math.ceil(limit.windowMs / 1000)),
+        },
+      });
+    }
   }
 
   // Static files never need a session lookup.

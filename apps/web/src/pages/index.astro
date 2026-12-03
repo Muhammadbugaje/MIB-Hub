@@ -93,7 +93,14 @@ const STAT_COLOURS = ["#e6c867", "#38e1f5", "#a78bfa", "#4ade80", "#fb923c", "#f
 const nextEvent = events[0];
 const latest = posts[0];
 const typewriter = games.slice(0, 6).map((g) => `${g.title}.`);
-const announcement = typeof settings["brand.announcement"] === "string" ? settings["brand.announcement"].trim() : "";
+/* Admin → Settings writes "site.announcement*". "brand.announcement" is the
+ * older key the seed still writes, so it is kept as a fallback. */
+const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const announcement = str(settings["site.announcement"]) || str(settings["brand.announcement"]);
+const announcementHref = str(settings["site.announcement_url"]) || "/news";
+const announcementTone = ["info", "success", "warning", "promo"].includes(str(settings["site.announcement_tone"]))
+  ? str(settings["site.announcement_tone"])
+  : "info";
 const adGame = heroAd ? bySlug.get(heroAd.linkUrl.match(/^\/games\/([a-z0-9-]+)/)?.[1] ?? "") : undefined;
 
 /* ---- News, events, deals --------------------------------------------------------- */
@@ -296,7 +303,7 @@ const quick = faqs.filter((f) => !seen.has(f.category) && seen.add(f.category)).
     <a class="pub-scroll-cue" href="#home-sections" aria-label="Scroll to the games"><span></span></a>
   </section>
 
-  <Ticker announcement={announcement} />
+  <Ticker announcement={announcement} announcementHref={announcementHref} announcementTone={announcementTone} />
 
   <div id="home-sections">
     <!-- ============================================================= GAMES -->

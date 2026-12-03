@@ -320,6 +320,10 @@ body.pub { background: var(--bg); color: var(--text); overflow-x: hidden; }
 .pub-ticker__item:hover { color: #fff; text-decoration: none; }
 .pub-ticker__item::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: var(--volt-400); box-shadow: 0 0 8px var(--volt-400); flex: none; }
 .pub-ticker__item b { color: var(--gold-300); font-weight: 700; }
+/* Announcement tone, chosen in Admin → Settings. "info" keeps the default diamond. */
+.pub-ticker__item--success::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.pub-ticker__item--warning::before { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+.pub-ticker__item--promo::before { background: var(--gold-400); box-shadow: 0 0 8px var(--gold-400); }
 @media (max-width: 600px) { .pub-ticker { height: 46px; } .pub-ticker__lab { padding-right: 24px; font-size: 11px; } .pub-ticker__run { font-size: 13px; } }
 /* ==========================================================================
    NUMBERS (always dark band)

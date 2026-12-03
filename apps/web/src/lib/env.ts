@@ -28,4 +28,6 @@ export const env = {
   /** "console" prints emails to the terminal / the Worker log. See src/lib/mailer.ts. */
   mailDriver: readVar("MAIL_DRIVER") || "console",
   mailFrom: readVar("MAIL_FROM") || `${siteConfig.name} <no-reply@localhost>`,
+  /** For MAIL_DRIVER=resend. Server-only: never imported by a React island. */
+  mailApiKey: readVar("RESEND_API_KEY") || "",
 };

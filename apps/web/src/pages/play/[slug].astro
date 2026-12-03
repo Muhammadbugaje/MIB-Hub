@@ -42,6 +42,10 @@ const signInHref = `/auth/sign-in?next=${encodeURIComponent(`/play/${game.slug}`
 const backHref = `/games/${game.slug}`;
 
 const siteAll = await repos.siteSettings.all();
+// Custom copy for maintenance mode, set in Admin → Settings. Blank falls back
+// to the default line that playGate() returns.
+const maintenanceMessage =
+  typeof siteAll["site.maintenance_message"] === "string" ? (siteAll["site.maintenance_message"] as string).trim() : "";
 const effective = await repos.gameSettings.effective(game.slug, game.settings);
 const cs = cheatsSettings(effective, siteAll["games.cheatsOnLeaderboards"]);
 
@@ -142,7 +146,7 @@ const topics = Array.isArray(meta.topics) ? (meta.topics as string[]) : [];
       !gate.ok && gate.status === 503 && (
         <section class="mp-notice">
           <h2>We're tuning things up</h2>
-          <p>{gate.error}</p>
+          <p>{maintenanceMessage || gate.error}</p>
           <a class="btn btn--primary" href="/">Back to the home page</a>
         </section>
       )
