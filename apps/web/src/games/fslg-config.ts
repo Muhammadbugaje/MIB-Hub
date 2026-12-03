@@ -1,5 +1,5 @@
 import { ok, err } from "./arcade-api.ts";
-import type { PlayCtx } from "./arcade-api.ts";
+import type { PlayCtx, Reply } from "./arcade-api.ts";
 import type { Repos } from "@mib/db";
 
 /** FSLG Config management – the single source of game branding that the super admin changes for everyone.
@@ -31,21 +31,24 @@ export async function getFslgConfig(ctx: PlayCtx): Promise<Reply> {
     // The defaults are already embedded in the client script via GameConfigDefault
     // For the API, we read from game settings if available, otherwise use built-in defaults
 
-    // Try to get effective game settings for samaru-days
+    // `effective()` spreads the stored JSON at the top level, so the fields
+    // are read straight off it (there is no nested `data` wrapper).
     const settings = await repos.gameSettings.effective("samaru-days");
+    const pick = (k: string, fallback: string): string =>
+      typeof settings[k] === "string" && settings[k] !== "" ? (settings[k] as string) : fallback;
 
     // Build config object with defaults, overridden by settings if present
     const config = {
-      gameName: settings?.data?.gameName || "Freshers School Life",
-      gameShortName: settings?.data?.gameShortName || "FSLG",
-      initialsOverride: settings?.data?.initialsOverride || "",
-      tagline: settings?.data?.tagline || "One school, a thousand stories.",
-      author: settings?.data?.author || "Muhammad Iliyasu Bugaje",
-      primaryColour: settings?.data?.primaryColour || "#f59e0b",
-      secondaryColour: settings?.data?.secondaryColour || "#0f766e",
-      currencyName: settings?.data?.currencyName || "naira",
-      currencySymbol: settings?.data?.currencySymbol || "₦",
-      configVersion: settings?.data?.configVersion ?? 0,
+      gameName: pick("gameName", "Freshers School Life"),
+      gameShortName: pick("gameShortName", "FSLG"),
+      initialsOverride: pick("initialsOverride", ""),
+      tagline: pick("tagline", "One school, a thousand stories."),
+      author: pick("author", "Muhammad Iliyasu Bugaje"),
+      primaryColour: pick("primaryColour", "#f59e0b"),
+      secondaryColour: pick("secondaryColour", "#0f766e"),
+      currencyName: pick("currencyName", "naira"),
+      currencySymbol: pick("currencySymbol", "₦"),
+      configVersion: typeof settings.configVersion === "number" ? settings.configVersion : 0,
     };
 
     return ok(config);
@@ -92,30 +95,9 @@ export async function patchFslgConfig(ctx: PlayCtx, body: Record<string, unknown
     if (body.currencySymbol !== undefined) updates.currencySymbol = String(body.currencySymbol).slice(0, 3);
     if (body.configVersion !== undefined) updates.configVersion = Number(body.configVersion);
 
-    // Update the game settings
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      updates: {
-        data: updates,
-        updatedAt: new Date(),
-      },
-      create: {
-        slug: "samaru-days",
-        data: updates,
-        createdAt: new Date(),
-      },
-    });
-
-    // Notify all open tabs via BroadcastChannel
-    try {
-      if (root.BroadcastChannel && !(root.process && root.process.versions && root.process.versions.node)) {
-        const bc = new BroadcastChannel("fslg");
-        bc.postMessage({ type: "config-updated", config: updates });
-        bc.close();
-      }
-    } catch (e) {
-      // BroadcastChannel not available, will pick up on next fetch interval
-    }
+    // Update the game settings. `update` merges the patch into the stored row,
+    // so changing only the game name does not wipe the colours or the NPCs.
+    await repos.gameSettings.update("samaru-days", updates);
 
     return ok({ success: true, config: updates });
   } catch (e) {
@@ -133,40 +115,19 @@ export async function postFslgConfigReset(ctx: PlayCtx): Promise<Reply> {
       return err("Admin access required.", 403);
     }
 
-    // Reset to defaults
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      create: {
-        slug: "samaru-days",
-        data: {
-          gameName: "Freshers School Life",
-          gameShortName: "FSLG",
-          initialsOverride: "",
-          tagline: "One school, a thousand stories.",
-          author: "Muhammad Iliyasu Bugaje",
-          primaryColour: "#f59e0b",
-          secondaryColour: "#0f766e",
-          currencyName: "naira",
-          currencySymbol: "₦",
-          configVersion: 0,
-        },
-        createdAt: new Date(),
-      },
-      updates: {
-        data: {
-          gameName: "Freshers School Life",
-          gameShortName: "FSLG",
-          initialsOverride: "",
-          tagline: "One school, a thousand stories.",
-          author: "Muhammad Iliyasu Bugaje",
-          primaryColour: "#f59e0b",
-          secondaryColour: "#0f766e",
-          currencyName: "naira",
-          currencySymbol: "₦",
-          configVersion: 0,
-        },
-        updatedAt: new Date(),
-      },
+    // Reset to defaults. Merging keeps the NPCs, credits and rules that are
+    // already stored on the same row.
+    await repos.gameSettings.update("samaru-days", {
+      gameName: "Freshers School Life",
+      gameShortName: "FSLG",
+      initialsOverride: "",
+      tagline: "One school, a thousand stories.",
+      author: "Muhammad Iliyasu Bugaje",
+      primaryColour: "#f59e0b",
+      secondaryColour: "#0f766e",
+      currencyName: "naira",
+      currencySymbol: "₦",
+      configVersion: 0,
     });
 
     return ok({ success: true, resetToDefaults: true });

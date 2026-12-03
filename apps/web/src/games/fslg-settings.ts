@@ -41,7 +41,7 @@
  */
 
 import { ok, err } from "./arcade-api.ts";
-import type { PlayCtx } from "./arcade-api.ts";
+import type { PlayCtx, Reply } from "./arcade-api.ts";
 import type { Repos } from "@mib/db";
 
 const DEFAULT_RULES = {
@@ -74,17 +74,19 @@ export async function getFslgSettings(ctx: PlayCtx): Promise<Reply> {
       return err("Admin access required.", 403);
     }
 
+    // `effective()` returns the stored JSON spread at the top level.
     const settings = await repos.gameSettings.effective("samaru-days");
+    const data: Record<string, unknown> = settings;
 
-    let data: Record<string, unknown> = {};
-    if (settings?.data) {
-      data = settings.data;
-    }
-
-    // Ensure all rule fields exist with defaults
+    // Ensure all rule fields exist with defaults. Rules are stored flat
+    // (key -> number), not as the DEFAULT_RULES descriptors.
+    const storedRules: Record<string, unknown> =
+      data.rules && typeof data.rules === "object" && !Array.isArray(data.rules)
+        ? (data.rules as Record<string, unknown>)
+        : {};
     const rules: Record<string, unknown> = {};
     for (const [key, def] of Object.entries(DEFAULT_RULES)) {
-      rules[key] = data?.rules?.[key] ?? def.default;
+      rules[key] = storedRules[key] ?? def.default;
     }
 
     const result = {
@@ -118,21 +120,28 @@ export async function patchFslgSettings(ctx: PlayCtx, body: Record<string, unkno
     if (body.heroEnabled !== undefined) updates.heroEnabled = body.heroEnabled === true;
     if (body.cheatsOnBoards !== undefined) updates.cheatsOnBoards = body.cheatsOnBoards === true;
 
-    // Hero reveal
-    if (body.heroReveal && typeof body.heroReveal === "object") {
+    // Hero reveal. `typeof x === "object"` also matches arrays, and narrows
+    // only to `object`, so it is cast before the fields are read.
+    const hr = body.heroReveal;
+    if (hr && typeof hr === "object" && !Array.isArray(hr)) {
+      const reveal = hr as Record<string, unknown>;
+      // Coerce, but never let a missing field become the string "undefined".
+      const txt = (v: unknown, max: number): string => (v === undefined || v === null ? "" : String(v).slice(0, max));
       updates.heroReveal = {
-        name: String(body.heroReveal.name).slice(0, 80),
-        combo: String(body.heroReveal.combo).slice(0, 80),
-        swipe: String(body.heroReveal.swipe).slice(0, 80),
-        powers: String(body.heroReveal.powers).slice(0, 200),
+        name: txt(reveal.name, 80),
+        combo: txt(reveal.combo, 80),
+        swipe: txt(reveal.swipe, 80),
+        powers: txt(reveal.powers, 200),
       };
     }
 
     // Rules
-    if (body.rules && typeof body.rules === "object") {
+    const bodyRules = body.rules;
+    if (bodyRules && typeof bodyRules === "object" && !Array.isArray(bodyRules)) {
+      const incoming = bodyRules as Record<string, unknown>;
       const rules: Record<string, unknown> = {};
       for (const [key, def] of Object.entries(DEFAULT_RULES)) {
-        const val = body.rules[key];
+        const val = incoming[key];
         if (val !== undefined) {
           if (def.type === "int") {
             const n = Number(val);
@@ -146,30 +155,9 @@ export async function patchFslgSettings(ctx: PlayCtx, body: Record<string, unkno
       updates.rules = rules;
     }
 
-    // Update the game settings
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      create: {
-        slug: "samaru-days",
-        data: updates,
-        createdAt: new Date(),
-      },
-      updates: {
-        data: { ...(settings?.data || {}), ...updates },
-        updatedAt: new Date(),
-      },
-    });
-
-    // Notify all open tabs
-    try {
-      if (root.BroadcastChannel && !(root.process && root.process.versions && root.process.versions.node)) {
-        const bc = new BroadcastChannel("fslg");
-        bc.postMessage({ type: "settings-updated", updates });
-        bc.close();
-      }
-    } catch (e) {
-      // ignore
-    }
+    // Update the game settings. Merging keeps the colours, NPCs and credits
+    // that are already stored on the same row.
+    await repos.gameSettings.update("samaru-days", updates);
 
     return ok({ success: true, updates });
   } catch (e) {
@@ -187,29 +175,17 @@ export async function postFslgSettingsReset(ctx: PlayCtx): Promise<Reply> {
       return err("Admin access required.", 403);
     }
 
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      create: {
-        slug: "samaru-days",
-        data: {
-          cheatsEnabled: true,
-          heroEnabled: true,
-          cheatsOnBoards: true,
-          heroReveal: { name: "M.I. BUGAJE", combo: "", swipe: "", powers: "" },
-          rules: { ...DEFAULT_RULES },
-        },
-        createdAt: new Date(),
-      },
-      updates: {
-        data: {
-          cheatsEnabled: true,
-          heroEnabled: true,
-          cheatsOnBoards: true,
-          heroReveal: { name: "M.I. BUGAJE", combo: "", swipe: "", powers: "" },
-          rules: { ...DEFAULT_RULES },
-        },
-        updatedAt: new Date(),
-      },
+    // Reset to defaults. Rules are stored flat (key -> number), so take the
+    // `default` out of each descriptor. Merging keeps colours, NPCs and credits.
+    const rules: Record<string, number> = {};
+    for (const [key, def] of Object.entries(DEFAULT_RULES)) rules[key] = def.default;
+
+    await repos.gameSettings.update("samaru-days", {
+      cheatsEnabled: true,
+      heroEnabled: true,
+      cheatsOnBoards: true,
+      heroReveal: { name: "M.I. BUGAJE", combo: "", swipe: "", powers: "" },
+      rules,
     });
 
     return ok({ success: true, resetToDefaults: true });

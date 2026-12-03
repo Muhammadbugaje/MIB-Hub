@@ -12,6 +12,21 @@
  *    POST /fslg/credits/reset     – reset to defaults (super admin)
  */
 
+import { ok, err } from "./arcade-api.ts";
+import type { PlayCtx, Reply } from "./arcade-api.ts";
+import type { Repos } from "@mib/db";
+
+/** The credits shown when nothing has been saved yet, and what "reset" restores. */
+const DEFAULT_CREDITS = {
+  sections: [
+    {
+      title: "Developers",
+      entries: [{ name: "Muhammad Iliyasu Bugaje", role: "Creator" }],
+    },
+  ],
+  outro: "Thank you for playing {{GAME_NAME}}.",
+};
+
 /** Validate credits data – simplified validation. */
 function validateCredits(d: Record<string, unknown>): { ok: boolean; errors: string[]; sanitized: Record<string, unknown> } {
   const errors: string[] = [];
@@ -19,14 +34,21 @@ function validateCredits(d: Record<string, unknown>): { ok: boolean; errors: str
 
   // sections
   if (d.sections && typeof d.sections === "object") {
-    const sections = Array.isArray(d.sections) ? d.sections : [d.sections];
-    s.sections = sections.map((sec, i) => {
+    const raw: unknown[] = Array.isArray(d.sections) ? (d.sections as unknown[]) : [d.sections];
+    const isEntry = (e: unknown): e is Record<string, unknown> =>
+      typeof e === "object" &&
+      e !== null &&
+      typeof (e as Record<string, unknown>).name === "string" &&
+      String((e as Record<string, unknown>).name).trim() !== "";
+
+    s.sections = raw.map((section, i) => {
+      const sec: Record<string, unknown> =
+        typeof section === "object" && section !== null ? (section as Record<string, unknown>) : {};
       const title = String(sec.title ?? "").slice(0, 60).trim();
       const visible = sec.visible !== false;
-      const entries = (sec.entries && Array.isArray(sec.entries))
-        ? sec.entries.filter((e: any) => typeof e === "object" && e && typeof e.name === "string" && e.name.trim())
-          .map((e: any) => ({
-            name: e.name.slice(0, 100).trim(),
+      const entries = Array.isArray(sec.entries)
+        ? (sec.entries as unknown[]).filter(isEntry).map((e) => ({
+            name: String(e.name).slice(0, 100).trim(),
             role: e.role !== undefined ? String(e.role).slice(0, 120) : undefined,
             characterName: e.characterName !== undefined ? String(e.characterName).slice(0, 60) : undefined,
             note: e.note !== undefined ? String(e.note).slice(0, 500) : undefined,
@@ -67,22 +89,15 @@ export async function getFslgCredits(ctx: PlayCtx): Promise<Reply> {
 
     const settings = await repos.gameSettings.effective("samaru-days");
 
-    let credits: Record<string, unknown> = {};
-    if (settings?.data?.credits) {
-      credits = settings.data.credits;
-    }
+    const stored = settings.credits;
+    let credits: Record<string, unknown> =
+      stored && typeof stored === "object" && !Array.isArray(stored)
+        ? (stored as Record<string, unknown>)
+        : {};
 
     // Default credits if none set
     if (Object.keys(credits).length === 0) {
-      credits = {
-        sections: [
-          {
-            title: "Developers",
-            entries: [{ name: "Muhammad Iliyasu Bugaje", role: "Creator" }],
-          },
-        ],
-        outro: "Thank you for playing {{GAME_NAME}}.",
-      };
+      credits = { ...DEFAULT_CREDITS };
     }
 
     return ok({ credits });
@@ -106,12 +121,14 @@ export async function postFslgCreditsSave(ctx: PlayCtx, body: Record<string, unk
       return err(`Credits validation failed: ${validation.errors.join("; ")}`, 400);
     }
 
-    // Get current settings
+    // Get current settings. `effective()` returns the stored JSON at the top
+    // level, so credits are read straight off it (not off a nested `data`).
     const settings = await repos.gameSettings.effective("samaru-days");
-    let existingCredits: Record<string, unknown> = {};
-    if (settings?.data?.credits) {
-      existingCredits = settings.data.credits;
-    }
+    const stored = settings.credits;
+    const existingCredits: Record<string, unknown> =
+      stored && typeof stored === "object" && !Array.isArray(stored)
+        ? (stored as Record<string, unknown>)
+        : {};
 
     // Merge: keep existing sections not being overwritten
     const newCredits: Record<string, unknown> = {
@@ -119,19 +136,8 @@ export async function postFslgCreditsSave(ctx: PlayCtx, body: Record<string, unk
       ...validation.sanitized,
     };
 
-    // Update the game settings
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      create: {
-        slug: "samaru-days",
-        data: newCredits,
-        createdAt: new Date(),
-      },
-      updates: {
-        data: { ...(settings?.data || {}), ...newCredits },
-        updatedAt: new Date(),
-      },
-    });
+    // Store under `credits`, which is the key getFslgCredits reads back.
+    await repos.gameSettings.update("samaru-days", { credits: newCredits });
 
     return ok({ success: true });
   } catch (e) {
@@ -149,32 +155,9 @@ export async function postFslgCreditsReset(ctx: PlayCtx): Promise<Reply> {
       return err("Admin access required.", 403);
     }
 
-    await repos.gameSettings.upsert({
-      where: { slug: "samaru-days" },
-      create: {
-        slug: "samaru-days",
-        data: {
-          sections: [
-            {
-              title: "Developers",
-              entries: [{ name: "Muhammad Iliyasu Bugaje", role: "Creator" }],
-            },
-          ],
-          outro: "Thank you for playing {{GAME_NAME}}.",
-        },
-      },
-      updates: {
-        data: {
-          sections: [
-            {
-              title: "Developers",
-              entries: [{ name: "Muhammad Iliyasu Bugaje", role: "Creator" }],
-            },
-          ],
-          outro: "Thank you for playing {{GAME_NAME}}.",
-        },
-      },
-    });
+    // Stored under `credits`, the key getFslgCredits reads back. Merging keeps
+    // the colours, NPCs and rules on the same row.
+    await repos.gameSettings.update("samaru-days", { credits: DEFAULT_CREDITS });
 
     return ok({ success: true, resetToDefaults: true });
   } catch (e) {
