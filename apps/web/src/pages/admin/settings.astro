@@ -9,6 +9,7 @@ import AIcon from "../../components/admin/AIcon.astro";
 import FormFields from "../../components/admin/FormFields.astro";
 import PageHead from "../../components/admin/PageHead.astro";
 import AppLayout from "../../layouts/AppLayout.astro";
+import { clearBrandingCache } from "../../lib/branding.ts";
 import { audit, changed, done, fBool, fStr, hasErrors, labelize, parseFields, type FieldDef, type FormErrors, type FormValues } from "../../lib/admin-kit.ts";
 import { repos } from "../../lib/db.ts";
 import { guard } from "../../lib/guard.ts";
@@ -71,6 +72,8 @@ if (Astro.request.method === "POST") {
       const after = Object.fromEntries(Object.entries(KEYS).map(([f, k]) => [k, values[f]]));
       const diff = changed(before, after);
       for (const k of Object.keys(diff.after)) await repos.siteSettings.set(k, after[k], actor);
+      // brand.name / brand.tagline are cached briefly (lib/branding.ts).
+      clearBrandingCache();
       await audit(Astro, "setting.update", "setting", "site", diff.before, diff.after);
       return done(Astro, Object.keys(diff.after).length ? "Settings saved." : "Nothing changed.");
     }

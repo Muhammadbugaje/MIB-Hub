@@ -83,7 +83,10 @@ export const siteConfig = {
 
 export type SiteConfig = typeof siteConfig;
 
-/** "Page title · MIB-Hub" */
-export function pageTitle(title?: string): string {
-  return title ? `${title} · ${siteConfig.name}` : `${siteConfig.name}: ${siteConfig.tagline}`;
+/** "Page title · MIB-Hub"
+ *
+ *  `name` and `tagline` default to the compiled-in ones; pass the resolved
+ *  branding (see lib/branding.ts) to honour the admin overrides. */
+export function pageTitle(title?: string, name: string = siteConfig.name, tagline: string = siteConfig.tagline): string {
+  return title ? `${title} · ${name}` : `${name}: ${tagline}`;
 }

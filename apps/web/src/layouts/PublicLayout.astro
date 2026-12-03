@@ -15,6 +15,7 @@ import Icon from "../components/Icon.astro";
 import Logo from "../components/Logo.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { initials } from "../components/shell/art.ts";
+import { brandingFrom } from "../lib/branding.ts";
 import { repos } from "../lib/db.ts";
 import { siteSwitches } from "../lib/site.ts";
 import { siteConfig } from "../site.config.ts";
@@ -32,6 +33,8 @@ const path = Astro.url.pathname;
 const year = new Date().getFullYear();
 
 const [games, settings, switches] = await Promise.all([repos.games.listPublic(), repos.siteSettings.all(), siteSwitches()]);
+// Resolved from the settings already loaded above: no extra query.
+const brand = brandingFrom(settings);
 const topGames = games.slice(0, 4);
 const isStaff = viewer.permissions.has("admin.access");
 const firstName = user ? (user.name.trim().split(/\s+/)[0] ?? "Player") : "";
@@ -269,7 +272,7 @@ const social = Object.entries(rawSocial && typeof rawSocial === "object" ? (rawS
               <>
                 <a class="pub-btn pub-btn--gold pub-btn--block" href={signInHref}>
                   <Icon name="login" size={18} />
-                  Sign in to {siteConfig.name}
+                  Sign in to {brand.name}
                 </a>
                 {switches.registration && (
                   <a class="pub-btn pub-btn--ghost pub-btn--block" href="/auth/register">
@@ -369,7 +372,7 @@ const social = Object.entries(rawSocial && typeof rawSocial === "object" ? (rawS
         </div>
       </div>
       <div class="pub-footer__bottom">
-        <span>© {year} {siteConfig.name}. Created by {siteConfig.creator}.</span>
+        <span>© {year} {brand.name}. Created by {siteConfig.creator}.</span>
         <span>{siteConfig.footerNote}</span>
         <ThemeToggle />
       </div>

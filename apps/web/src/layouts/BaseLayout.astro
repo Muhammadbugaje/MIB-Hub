@@ -11,6 +11,7 @@ import "@mib/ui/styles.css";
 import "../styles/app.css";
 import { THEME_INIT_SCRIPT } from "@mib/ui/theme";
 import { pageTitle, siteConfig } from "../site.config.ts";
+import { branding } from "../lib/branding.ts";
 
 interface Props {
   title?: string;
@@ -19,6 +20,8 @@ interface Props {
   motion?: boolean;
 }
 const { title, description = siteConfig.description, bodyClass, motion = false } = Astro.props;
+// The admin's runtime overrides for the site name and tagline.
+const brand = await branding();
 ---
 
 <!doctype html>
@@ -29,10 +32,10 @@ const { title, description = siteConfig.description, bodyClass, motion = false }
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content={siteConfig.themeColor.light} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={siteConfig.themeColor.dark} media="(prefers-color-scheme: dark)" />
-    <title>{pageTitle(title)}</title>
+    <title>{pageTitle(title, brand.name, brand.tagline)}</title>
     <meta name="description" content={description} />
-    <meta property="og:site_name" content={siteConfig.name} />
-    <meta property="og:title" content={pageTitle(title)} />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:title" content={pageTitle(title, brand.name, brand.tagline)} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- "Add to Home Screen": the site opens like an app, with no browser bars (true full screen for games on iPhone). -->
@@ -41,7 +44,7 @@ const { title, description = siteConfig.description, bodyClass, motion = false }
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content={siteConfig.name} />
+    <meta name="apple-mobile-web-app-title" content={brand.name} />
     <!-- Sets html[data-theme] before the first paint (no white flash). Logic: packages/ui/src/theme.ts -->
     <script is:inline set:html={THEME_INIT_SCRIPT} />
   </head>

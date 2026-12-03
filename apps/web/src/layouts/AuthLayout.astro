@@ -11,6 +11,7 @@ import FxScene from "../components/FxScene.astro";
 import Icon from "../components/Icon.astro";
 import Logo from "../components/Logo.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import { branding } from "../lib/branding.ts";
 import { repos } from "../lib/db.ts";
 import { siteConfig } from "../site.config.ts";
 import BaseLayout from "./BaseLayout.astro";
@@ -25,6 +26,7 @@ interface Props {
   icon?: string;
 }
 const { title, headline = "Every game,", accent = "one account.", icon = "key" } = Astro.props;
+const brand = await branding();
 const games = await repos.games.listPublic();
 ---
 
@@ -35,7 +37,7 @@ const games = await repos.games.listPublic();
     <div class="auth__art-copy">
       <p class="auth__kicker"><i aria-hidden="true"></i>{games.length} games, free to play</p>
       <h2 class="auth__headline">{headline} <em>{accent}</em></h2>
-      <p class="auth__lead">Your progress, scores and unlocks follow you to every game on {siteConfig.name}, on every device.</p>
+      <p class="auth__lead">Your progress, scores and unlocks follow you to every game on {brand.name}, on every device.</p>
       <ul class="auth__perks">
         <li style="--c: #e6c867"><Icon name="cloud" size={16} />Saves that follow you</li>
         <li style="--c: #38e1f5"><Icon name="trophy" size={16} />A place on the leaderboards</li>
@@ -50,13 +52,13 @@ const games = await repos.games.listPublic();
 
   <main class="auth__main" id="main">
     <div class="auth__top">
-      <a class="auth__back" href="/"><Icon name="arrow-left" size={16} />Back to {siteConfig.name}</a>
+      <a class="auth__back" href="/"><Icon name="arrow-left" size={16} />Back to {brand.name}</a>
       <ThemeToggle />
     </div>
     <div class="auth__card">
       <div class="auth__badge"><Icon name={icon} size={24} /></div>
       <slot />
     </div>
-    <p class="auth__foot">{siteConfig.name} · {siteConfig.footerNote} · <a href="/support">Need help?</a></p>
+    <p class="auth__foot">{brand.name} · {siteConfig.footerNote} · <a href="/support">Need help?</a></p>
   </main>
 </BaseLayout>

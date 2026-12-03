@@ -9,6 +9,7 @@
  *   <Logo markOnly size={28} />   just the mark
  *   <Logo href="/admin" />
  */
+import { branding } from "../lib/branding.ts";
 import { siteConfig } from "../site.config.ts";
 
 interface Props {
@@ -37,16 +38,18 @@ for (let i = 0; i < N * 4; i++) {
 const rim = `M${pts.join("L")}Z`;
 
 // "MIB-Hub" -> "MIB" + "-Hub" so the second part can take the gradient.
-const dash = siteConfig.name.indexOf("-");
-const first = dash > 0 ? siteConfig.name.slice(0, dash) : siteConfig.name;
-const rest = dash > 0 ? siteConfig.name.slice(dash) : "";
+// Uses the admin's runtime override when one is set (see lib/branding.ts).
+const brand = await branding();
+const dash = brand.name.indexOf("-");
+const first = dash > 0 ? brand.name.slice(0, dash) : brand.name;
+const rest = dash > 0 ? brand.name.slice(dash) : "";
 const Tag = href ? "a" : "span";
 ---
 
 <Tag
   class:list={["logo", lockup && "logo--lockup", markOnly && "logo--mark", className]}
   href={href ?? undefined}
-  aria-label={href ? `${siteConfig.name}, home` : undefined}
+  aria-label={href ? `${brand.name}, home` : undefined}
 >
   <svg class="logo__mark" viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">
     <defs>
