@@ -380,8 +380,8 @@
     b.tube("chrome", [.14, .4, .17], [-.35, .3, .2], .028); b.tube("chrome", [-.35, .3, .2], [-.98, .44, .21], .05, .058);
     b.add("paint", ext("okfr", path([[-.52, .66], [-.8, .74, -1.06, .6], [-1.07, .56], [-.8, .68, -.52, .61]]), .17, .03)); b.add("tail", rbox(.06, .08, .14, .02), -1.02, .72, 0); b.add("white", rbox(.02, .11, .2, .006), -1.08, .56, 0);
     b.add("chrome", rbox(.3, .015, .24, .006), -.92, .95, 0); b.tubes("chrome", [.0, .3, .13], [-.1, .28, .2], .012);
-    // side rails over both wheels so the rider's legs stay inside the body
-    b.tube("chrome", [-.98, .52, W / 2 - .03], [-.98, .98, W / 2 - .03], .012); b.tube("chrome", [-.98, .52, -W / 2 + .03], [-.98, .98, -W / 2 + .03], .012);
+    // side rails over both wheels so the rider's legs stay inside the body (P.wid is this machine's width: W is not in scope here)
+    b.tube("chrome", [-.98, .52, P.wid / 2 - .03], [-.98, .98, P.wid / 2 - .03], .012); b.tube("chrome", [-.98, .52, -P.wid / 2 + .03], [-.98, .98, -P.wid / 2 + .03], .012);
     P.parts.push({ body: true, geos: b.geos() });
     f.tubes("chrome", [.0, .04, .095], [ax - H[0], r - H[1], .095], .026); f.add("paint", ext("okff", path([[.5, -.34], [.3, -.26, .06, -.4], [.05, -.44], [.3, -.31, .5, -.39]]), .15, .03));
     f.add("dark", sph(.105), .1, -.04, 0, 0, 0, 0, .9, 1, 1); f.add("head", sph(.09), .15, -.04, 0, 0, 0, 0, .6, 1, 1); f.tube("chrome", [-.02, .04, .1], [-.02, .04, -.1], .02); f.tubes("chrome", [-.02, .04, .09], [-.14, .2, .34], .014); f.pair("rubber", cyl(.024, .12, 6), -.14, .2, .36, Math.PI / 2);
@@ -390,6 +390,7 @@
     P.lights = { x: .7, y: .94, one: true }; P.anc = { seat: [-.4, 1.0], grip: [.36, 1.18, .36], foot: [-.03, .3, .19], lean: -.18, maxLean: -.6, tuck: .008, pillion: SEATS.okada[0] }; return P;
   }
   function skateProto() {
+    var b = new Bag(), P = { parts: [], len: 1.0, wid: .45, two: true, seat: .2 };
     b.add("paint", ext("deck", path([[-.5, .2], [-.42, .145, -.34, .14], [.34, .14], [.42, .145, .5, .2], [.5, .222], [.42, .168, .34, .164], [-.34, .164], [-.42, .168, -.5, .222]]), .25, .04, 60));
     b.add("dark", rbox(.6, .006, .2, .002), 0, .167, 0); b.add("chrome", rbox(.07, .05, .2, .015), .3, .112, 0); b.add("chrome", rbox(.07, .05, .2, .015), -.3, .112, 0);
     P.parts.push({ body: true, geos: b.geos() }); [[.3, .1], [.3, -.1], [-.3, .1], [-.3, -.1]].forEach(function (q) { wheel(P, q[0], .055, q[1] * 1.15, .055, .045, "skate"); }); P.anc = { stand: 1, seat: [0, .167] }; return P;

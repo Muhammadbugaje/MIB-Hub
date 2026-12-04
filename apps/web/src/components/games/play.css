@@ -304,9 +304,13 @@
     max-height: calc(100dvh - 72px);
   }
 }
-/* Phones held upright: a taller stage for the TypeScript games, so the Play cover fits (they go full screen on Play). */
+/* Phones held upright: a taller stage for the TypeScript games, so the Play cover fits (they go full screen on Play).
+   `.mp .play-stage` (not bare `.play-stage`): app.css's `.play-stage { aspect-ratio: 16/9 }` is bundled AFTER this
+   file, so at equal specificity the later stylesheet wins and the stage becomes 16/9 × height — 732px wide on a
+   390px phone, pushing Play off-screen. The extra ancestor bumps specificity so the override holds regardless of
+   bundle order. */
 @media (orientation: portrait) and (max-width: 720px) {
-  .play-stage {
+  .mp .play-stage {
     aspect-ratio: auto;
     height: min(62vh, 120vw);
   }

@@ -92,15 +92,12 @@ export const GET: APIRoute = async (c) => {
 
   const ctx = await playCtx(c);
   if (parts[0] === "fslg") {
-    const body: Record<string, unknown> = {};
-    if (c.request.method === "POST" || c.request.method === "patch" || c.request.method === "PUT") {
-      const read = await jsonBody(c.request, MAX_BODY);
-      if (read) Object.assign(body, read);
-    }
-    return send(await handleFslg(ctx, "GET", parts[1] ?? "", body));
+    return send(await handleFslg(ctx, "GET", parts[1] ?? "", {}));
   }
 
-  return send(await arcadeCall(ctx, "GET", parts[0] ?? "", {}));
+  // Pass the whole path, not just the first segment: arcadeCall splits it
+  // again and needs parts[1] for routes like sounds/<slug>/.
+  return send(await arcadeCall(ctx, "GET", c.params.path ?? "", {}));
 };
 
 export const POST: APIRoute = async (c) => {
@@ -120,7 +117,7 @@ export const POST: APIRoute = async (c) => {
     return send(await handleFslg(ctx, "POST", parts[1] ?? "", read.body));
   }
 
-  return send(await arcadeCall(ctx, "POST", parts[0] ?? "", read.body));
+  return send(await arcadeCall(ctx, "POST", c.params.path ?? "", read.body));
 };
 
 /** The FSLG config and settings editors send PATCH; without this export Astro

@@ -157,11 +157,12 @@
     if (dk < .4) { amb.t = 1.5 + rnd() * 4; if (me.y > W.townY) { var base = 2400 + rnd() * 1800, n = 2 + Math.floor(rnd() * 3); for (var k = 0; k < n; k++) chirp(base, base * (1.2 + rnd() * .5), k * .13, .09, .012); } }
     else { amb.t = .5 + rnd() * .9; for (var c = 0; c < 3; c++) chirp(4300, 4250, c * .07, .04, .006); }
   }
-  function engineSound() {
+  function engineSound(dt) {
     var snd = api.sound; if (!snd.ac || snd.muted || (Z.audio && Z.audio.engines)) { if (engine) engine.g.gain.value = 0; return; } // samaru-audio.js plays recorded engine loops when it is running
     if (!engine) { try { var o = snd.ac.createOscillator(), g = snd.ac.createGain(), f = snd.ac.createBiquadFilter(); o.type = "sawtooth"; f.type = "lowpass"; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(snd.fx || snd.ac.destination); o.start(); engine = { o: o, g: g, f: f, lastRpm: 0 } } catch (e) { return; } }
     var v = me.veh, on = Z.mode === "play" && v && v.type !== "skate" && v.type !== "bike" && !api.overlayOpen(), sp = v ? Math.abs(v.speed) : 0;
-    var spec = S.VEH[v.type], rpmBase = (spec && spec.rpmBase) || (v.type === "plane" ? 70 : v.type === "okada" || v.type === "scooter" ? 85 : 55), rpmPerMps = (spec && spec.rpmPerMps) || (v.type === "sport" ? 5 : 4);
+    // v is null on foot: guard every v.type read or this throws each frame (which aborts Z.update and freezes the sim).
+    var spec = v && S.VEH[v.type], rpmBase = (spec && spec.rpmBase) || (v && v.type === "plane" ? 70 : v && (v.type === "okada" || v.type === "scooter") ? 85 : 55), rpmPerMps = (spec && spec.rpmPerMps) || (v && v.type === "sport" ? 5 : 4);
     var wantRpm = on ? rpmBase + sp * rpmPerMps : 0;
     // RPM-based pitch: idle → rev → gear shifts. Ease the RPM so it doesn't snap.
     engine.lastRpm = engine.lastRpm + (wantRpm - engine.lastRpm) * (1 - Math.exp(-dt * 6));
@@ -409,7 +410,7 @@
   /* ---------- per-frame update ---------- */
   Z.update = function (dt) {
     if (Z.guide && !(Z.intro && Z.intro.on)) Z.guide.tick(dt); /* the tutorial waits until the opening film is over */
-    music(); engineSound(); ambience(dt); if (Z.momentTick) Z.momentTick(dt); if (Z.story && Z.story.tick) Z.story.tick(dt); if (Z.intro && Z.intro.on) { Z.intro.tick(dt); return; } if (window.FSLGCoop) FSLGCoop.tick(dt);
+    music(); engineSound(dt); ambience(dt); if (Z.momentTick) Z.momentTick(dt); if (Z.story && Z.story.tick) Z.story.tick(dt); if (Z.intro && Z.intro.on) { Z.intro.tick(dt); return; } if (window.FSLGCoop) FSLGCoop.tick(dt);
     if (Z.mode !== "play") { cam.x += dt * 6; if (cam.x > 500) cam.x = -500; return; }
     if (api.overlayOpen()) return;
     var mins = S.advance(P, dt * S.MIN_PER_SEC), i; if (mins) newDay();
