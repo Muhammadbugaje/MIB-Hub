@@ -4,14 +4,14 @@ Everything below is deliberately **not** done yet. Pick up from here.
 
 Session state at the time of writing:
 
-- `main` at `e5e2136`, pushed, deployed, working tree clean.
+- `main` at `2d74e40`, pushed, deployed, working tree clean.
 - Gates green: typecheck **0**, lint **6** (all in `games/work-in-progress/`, out of scope),
   tests **471/471**, build ✓.
-- Live: https://mib-hub.muhammad-iliyasu2348.workers.dev — home/register/sign-in/news `200`,
+- Live: https://mib-hub.muhammad-iliyasu2348.workers.dev — home/games/play/news/auth `200`,
   `/admin` `303`.
 
 Commits this session: `368d5fa` (P0 FSLG/typecheck), `f13ba86` (P1 security + dead settings),
-`e5e2136` (branding overrides).
+`e5e2136` (branding overrides), `2d74e40` (gameplay fixes below + this file).
 
 **Gameplay fixes also landed this session** (FSLG "refuses to start" + WIP mobile):
 
