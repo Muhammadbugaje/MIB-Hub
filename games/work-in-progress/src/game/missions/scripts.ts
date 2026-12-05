@@ -1437,6 +1437,12 @@ const m010: MissionDef = {
   },
   steps: [
     {
+      n: 0,
+      run: async (g) => {
+        await g.cutscene("cut_m010_open");
+      },
+    },
+    {
       n: 1,
       setup: (g) => {
         g.teleport(W(frontOf(B.spot, 3.5)), inYaw(B.spot));

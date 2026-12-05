@@ -67,7 +67,7 @@ const params = new URLSearchParams(location.search);
 const num = (k: string, d: number) => (params.has(k) && Number.isFinite(Number(params.get(k))) ? Number(params.get(k)) : d);
 const SHOT = params.get("shot") === "1";
 const DEBUG = params.get("debug") === "1";
-const phone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
+const phone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600 || ("ontouchstart" in window || navigator.maxTouchPoints > 1);
 document.body.classList.toggle("wip-touch", phone);
 const settings: MenuSettings = loadSettings();
 const qWant = params.get("quality") ?? settings.quality;
@@ -236,7 +236,7 @@ async function boot(): Promise<void> {
   if (params.has("speed") && speeds.indexOf(num("speed", 1)) < 0) speeds[0] = num("speed", 1);
   const input = new Input(host, canvas);
   // Detect phone/coarse pointer mode
-  const isPhone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
+  const isPhone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600 || ("ontouchstart" in window || navigator.maxTouchPoints > 1);
   // Mount touch UI always (hidden on desktop, shown on phone when the game starts)
   input.mountTouchUi(hud.root);
   const showcase = new ShowcaseCamera(cam);
