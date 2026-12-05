@@ -73,7 +73,10 @@ const settings: MenuSettings = loadSettings();
 const qWant = params.get("quality") ?? settings.quality;
 const LOW = qWant === "low" || (qWant === "auto" && phone);
 
-const Q = LOW
+const VERY_LOW = qWant === "low" && (settings.npcs ?? 50) <= 12;
+const Q = VERY_LOW
+  ? { pixelRatio: Math.min(window.devicePixelRatio, 1.0), shadowRes: 128, cascades: 0, shadowDist: 15, npcs: 8, cars: 2, okadas: 1, kekes: 0, birds: 4, leaves: 6, lights: 0, lodDist: 20, npcVis: 90, carVis: 50 }
+  : LOW
   ? { pixelRatio: Math.min(window.devicePixelRatio, 1.5), shadowRes: 256, cascades: 0, shadowDist: 25, npcs: Math.min(12, settings.npcs), cars: 3, okadas: 2, kekes: 1, birds: 6, leaves: 10, lights: 1, lodDist: 30, npcVis: 140, carVis: 90 }
   : { pixelRatio: Math.min(window.devicePixelRatio, qWant === "medium" ? 1.5 : 2), shadowRes: 1024, cascades: 1, shadowDist: 60, npcs: settings.npcs, cars: 12, okadas: 6, kekes: 4, birds: 24, leaves: 48, lights: 4, lodDist: settings.drawDistance === "far" ? 80 : settings.drawDistance === "medium" ? 50 : 30, npcVis: settings.drawDistance === "far" ? 210 : settings.drawDistance === "medium" ? 150 : 100, carVis: settings.drawDistance === "far" ? 140 : settings.drawDistance === "medium" ? 100 : 60 };
 if (params.has("npcs")) Q.npcs = num("npcs", Q.npcs);
@@ -112,7 +115,7 @@ async function boot(): Promise<void> {
   app.scene.fog.start = 70;
   app.scene.fog.end = 420;
   app.scene.exposure = 1;
-  app.scene.lighting.shadowsEnabled = settings.shadows;
+  app.scene.lighting.shadowsEnabled = settings.shadows && !VERY_LOW;
   app.scene.lighting.cookiesEnabled = false;
 
   const cam = new pc.Entity("camera");
@@ -234,17 +237,17 @@ async function boot(): Promise<void> {
   const input = new Input(host, canvas);
   // Detect phone/coarse pointer mode
   const isPhone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
-  // Mount touch UI always (hidden on desktop, shown on phone)
+  // Mount touch UI always (hidden on desktop, shown on phone when the game starts)
   input.mountTouchUi(hud.root);
-  // Auto-show touch controls on phones after a brief delay
-  if (isPhone) {
-    setTimeout(() => {
-      input.showStickUI(true);
-      input.showRunUI(true);
-    }, 500);
-  }
   const showcase = new ShowcaseCamera(cam);
   let menu: Menu | null = null;
+  const setMenuShowing = (on: boolean) => {
+    document.body.classList.toggle("wip-menu-showing", on);
+    // Touch sticks and HUD buttons never show on the menu; they return
+    // when the game starts (phones only, via body.wip-touch).
+    input.showStickUI(false);
+    input.showRunUI(false);
+  };
   let acc = 0;
   let simTime = 0;
   const camPos = new pc.Vec3();
@@ -265,7 +268,13 @@ async function boot(): Promise<void> {
   function startStory(look: Look, name: string, progress: Progress, opts: { fresh: boolean }): void {
     saveLook(look);
     progress.name = name;
+    setMenuShowing(false);
     g.begin(look, progress, specialsFromUrl());
+    // Show on-screen touch controls only now that the game is running (phones).
+    if (isPhone) {
+      input.showStickUI(true);
+      input.showRunUI(true);
+    }
     g.voice.enabled = settings.voices;
     g.voice.volume = settings.voiceVolume;
     g.voice.unlock();
@@ -278,6 +287,9 @@ async function boot(): Promise<void> {
       ambience.start();
       g.sfxs.start();
       g.sfxs.setVolume(settings.soundVolume);
+      // Preload real audio files (non-blocking; synthesized fallbacks keep
+      // working while files download).
+      void g.sfxs.preloadAll();
     }
     if (DEBUG) g.ui.debugButton(() => campaign.debugMenu());
     campaign.onSpecials = (s) => (g.ctx.specials = s);
@@ -293,22 +305,27 @@ async function boot(): Promise<void> {
     const night = s.night;
     const useMoon = s.elevation < -2;
     const d = useMoon ? s.moonDir : s.sunDir;
+    // Point the directional light at the sun/moon direction (PlayCanvas lights face -Z by default;
+    // lookAt(-d) makes the light shine from d toward the origin).
     sun.setPosition(0, 0, 0);
     sun.lookAt(-d[0], -d[1], -d[2]);
-    sun.rotateLocal(90, 0, 0);
     const lc = sun.light!;
     if (useMoon) {
+      // Moonlight: cool, soft, never zero so night is never pitch black.
       lc.color = new pc.Color(0.55, 0.65, 0.95);
-      lc.intensity = 0.35 * night;
+      lc.intensity = 0.25 + 0.35 * night;
+      lc.castShadows = night > 0.5;
     } else {
       lc.color = new pc.Color(s.sunColor[0], s.sunColor[1], s.sunColor[2]);
       lc.intensity = s.sunIntensity;
+      lc.castShadows = true;
     }
     const inside = g.isInside;
     const blackout = ["blackout", "torch", "candle"].includes(g.lightPreset);
     // Indoors the sky's light comes through windows: less of it; a blackout leaves almost none.
     const k = blackout ? 0.11 : inside ? 0.55 : 1;
-    const amb = (0.78 - night * 0.2) * k;
+    // Night never drops to zero: cities glow, moonlight, distant lights keep things visible.
+    const amb = Math.max(0.15, (0.78 - night * 0.2)) * k;
     const skyAmb: RGB = [s.skyTop[0] * 0.75 * amb + s.skyHorizon[0] * 0.25 * amb, s.skyTop[1] * 0.75 * amb + s.skyHorizon[1] * 0.25 * amb, s.skyTop[2] * 0.75 * amb + s.skyHorizon[2] * 0.25 * amb];
     const ground: RGB = [s.groundBounce[0] * 0.9 * k, s.groundBounce[1] * 0.9 * k, s.groundBounce[2] * 0.9 * k];
     const nightLift: RGB = [0.025 * night * k, 0.035 * night * k, 0.07 * night * k];
@@ -496,6 +513,8 @@ async function boot(): Promise<void> {
       }
       const draws = app.stats.drawCalls.total;
       hud.setStats(`${Math.round(fps)} fps · ${draws} draws · ${Math.round(pixelScale * 100)}%`);
+      if (g.wanted.active) hud.setWanted(g.wanted.stars, g.wanted.heatPct);
+      else hud.setWanted(0, 0);
       fpsT = fpsN = 0;
     }
   });
@@ -588,6 +607,7 @@ async function boot(): Promise<void> {
       startStory(look, name, progress, { fresh });
     }});
     g.hours = num("time", menu.hour);
+    setMenuShowing(true);
     menu.showScreen(params.get("menu") as "title");
     if (SHOT) {
       await advance(num("t", 3));
@@ -700,6 +720,7 @@ async function boot(): Promise<void> {
     },
   });
   g.hours = menu.hour;
+  setMenuShowing(true);
   menu.showScreen("title");
   document.title = GAME_NAME;
 }

@@ -271,3 +271,21 @@ export function buildCampus(b: Builder, signs: SignAtlas, col: CollisionWorld): 
 export const SCULPTURES: [number, number][] = [
   [-50, -110], [-46, -111], [-42, -108.6], [-36, -118.2], [-31, -107], [-14.5, -112], [-16, -118.6], [-12.6, -106.8], [-40, -119.5], [-34, -106.6],
 ];
+
+
+// Exploration zones for map expansion.
+export const EXPLORATION_SPOTS: Record<string, A3> = {
+  exploration_spot_1: [-50, 0, -150],
+  exploration_spot_2: [-30, 0, -120],
+  exploration_spot_3: [-10, 0, -90],
+  cave_entrance_1: [-70, 0, -200],
+  cave_entrance_2: [-60, 0, -220],
+  forest_clearing: [-40, 0, -180],
+  river_marker_1: [-20, 0, -80],
+  river_marker_2: [0, 0, -70],
+  river_marker_3: [20, 0, -60],
+  swimming_pool: [30, 0, -40],
+  training_deck: [-150, 0, -200],
+  observatory: [80, 0, -100],
+};
+

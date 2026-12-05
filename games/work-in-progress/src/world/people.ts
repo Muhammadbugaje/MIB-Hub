@@ -740,7 +740,47 @@ export class Person {
     const adt = this.acc;
     this.acc = 0;
     this.rig.sync(adt);
+    // Formation flying: maintain spacing between nearby NPCs via the global LIVE set
+    const nearbyRadius = 8;
+    for (const other of LIVE) {
+      if (other === this || !other.visible) continue;
+      const otherPos = other.root.getPosition();
+      const myPos = this.root.getPosition();
+      const dx = otherPos.x - myPos.x;
+      const dz = otherPos.z - myPos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0 && dist < nearbyRadius) {
+        // Maintain 3m minimum spacing
+        const desiredSpacing = 3;
+        if (dist < desiredSpacing) {
+          const angle = Math.atan2(dx, dz) + Math.PI;
+          const offsetX = Math.sin(angle) * (desiredSpacing - dist) * 0.15;
+          const offsetZ = Math.cos(angle) * (desiredSpacing - dist) * 0.15;
+          // Apply offset directly to placed position
+          this.placed.x += offsetX;
+          this.placed.z += offsetZ;
+          this.root.setLocalPosition(this.placed.x, this.placed.y, this.placed.z);
+        }
+      }
+    }
     if (!this.driven) a.input.moved = this.sense.take();
+    // Facial expressions: tick only at LOD 0 (close up)
+    if (lod === 0) {
+      // Decay expressions toward neutral when not speaking
+      if (!this.isSpeaking) {
+        const k = dt * 3;
+        if (this.expression.smile > 0) this.expression.smile = Math.max(0, this.expression.smile - k);
+        if (this.expression.talk > 0) this.expression.talk = Math.max(0, this.expression.talk - k);
+        if (this.expression.tired > 0) this.expression.tired = Math.max(0, this.expression.tired - k);
+        if (this.expression.laugh > 0) this.expression.laugh = Math.max(0, this.expression.laugh - k);
+        if (this.expression.sad > 0) this.expression.sad = Math.max(0, this.expression.sad - k);
+      }
+      this.setExpression({ smile: this.expression.smile, talk: this.expression.talk, tired: this.expression.tired, laugh: this.expression.laugh, sad: this.expression.sad });
+      // Eye tracking: turn head toward player when speaking (set lookAt for rig sync)
+      if (this.isSpeaking) {
+        this.rig.lookAt = null; // will be set by director/camera system
+      }
+    }
     a.update(adt);
     this.applyPose();
     this.showLod(lod === 0 ? 0 : 1);

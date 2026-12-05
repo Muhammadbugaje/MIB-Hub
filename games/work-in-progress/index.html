@@ -45,6 +45,8 @@
       .wip-fade { position: absolute; inset: 0; background: #000; opacity: 0; }
       .wip-skip { position: absolute; right: 18px; bottom: calc(11vh + 14px); border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: var(--ink); padding: 8px 14px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; }
       .wip-toast { position: absolute; left: 50%; top: 64px; transform: translate(-50%, -6px); padding: 6px 14px; border-radius: 99px; background: var(--glass); font-weight: 700; opacity: 0; transition: opacity 0.25s, transform 0.25s; }
+      /* Wanted stars */
+      .wip-wanted { font-variant-numeric: tabular-nums; }
       .wip-toast.on { opacity: 1; transform: translate(-50%, 0); }
       .wip-menu { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, rgba(8, 12, 18, 0.15), rgba(8, 12, 18, 0.65)); overflow: auto; }
       .wip-menu__card { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 22px 18px; border-radius: 20px; background: rgba(16, 20, 26, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); box-sizing: border-box; }
@@ -60,10 +62,27 @@
       .wip-play { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: #1b1408; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; }
       .wip-small { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); text-align: center; }
       .wip-stick { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.3); opacity: 1; transition: opacity 0.15s; left: 30px; bottom: 30px; pointer-events: auto; touch-action: none; }
-      /* Touch controls only appear on touch devices (body.wip-touch). */
+      /* Touch controls only appear on touch devices (body.wip-touch) and never on the menu. */
       .wip-stick, .wip-run, .wip-punch, .wip-kick, .wip-block, .wip-phone-btn { display: none; }
       body.wip-touch .wip-stick, body.wip-touch .wip-run, body.wip-touch .wip-punch,
       body.wip-touch .wip-kick, body.wip-touch .wip-block, body.wip-touch .wip-phone-btn { display: block; }
+      /* Hide every in-game control while the title / menu is up. */
+      body.wip-menu-showing .wip-stick,
+      body.wip-menu-showing .wip-run,
+      body.wip-menu-showing .wip-punch,
+      body.wip-menu-showing .wip-kick,
+      body.wip-menu-showing .wip-block,
+      body.wip-menu-showing .wip-phone-btn,
+      body.wip-menu-showing .wip-pause-btn,
+      body.wip-menu-showing .wip-map-btn,
+      body.wip-menu-showing .wip-hud,
+      body.wip-menu-showing .wip-clock,
+      body.wip-menu-showing .wip-mode,
+      body.wip-menu-showing .wip-hint,
+      body.wip-menu-showing .wip-stats,
+      body.wip-menu-showing .wip-brand,
+      body.wip-menu-showing .wip-player-health,
+      body.wip-menu-showing .wip-enemy-health { display: none !important; }
       .wip-stick.on { opacity: 1; }
       .wip-stick.active { box-shadow: 0 0 12px rgba(255, 107, 107, 0.5); }
       .wip-run.on { background: var(--accent); color: #1b1408; }

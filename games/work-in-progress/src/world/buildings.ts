@@ -20,6 +20,7 @@ import type { SignAtlas } from "../gfx/textures.ts";
 import type { CollisionWorld } from "../sim/collide.ts";
 import { makeRng, type Rng } from "../sim/rng.ts";
 import type { Building } from "./layout.ts";
+import { surfaceHeight } from "./surface.ts";
 
 const hex = (h: string, a = 255): RGBA => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), a];
 
@@ -35,11 +36,11 @@ const SHUTTER = ["#2f6b4f", "#2f5f8a", "#8a3b2f", "#3b6e6a", "#6b4f2f"].map((h) 
 
 /** Placement helper for one building: local coordinates (front = +z). */
 class Site {
-  constructor(public b: Builder, public bx: number, public bz: number, public rot: number) {}
-  /** Move the builder origin to a local spot (lx, lz), turned by lrot. */
+  constructor(public b: Builder, public bx: number, public bz: number, public rot: number, public groundY = 0) {}
+  /** Move the builder origin to a local spot (lx, lz), turned by lrot, at groundY + localY. */
   at(lx: number, lz: number, lrot = 0, y = 0): Builder {
     const c = Math.cos(this.rot), s = Math.sin(this.rot);
-    return this.b.at(this.bx + lx * c + lz * s, this.bz - lx * s + lz * c, this.rot + lrot, y);
+    return this.b.at(this.bx + lx * c + lz * s, this.bz - lx * s + lz * c, this.rot + lrot, this.groundY + y);
   }
   /** Builder placed on a face: x runs along the face, +z points out of it. */
   face(which: "front" | "back" | "left" | "right", w: number, d: number): Builder {
@@ -190,7 +191,10 @@ export interface BuildCtx { b: Builder; signs: SignAtlas; col: CollisionWorld }
 
 export function buildBuilding(ctx: BuildCtx, B: Building): void {
   const rng = makeRng(B.seed * 7919);
-  const s = new Site(ctx.b, B.x, B.z, B.rot);
+  // Ground the building at the true surface height so pillars and walls
+  // always sit on the ground, never float above it or sink into it.
+  const groundY = B.y ?? surfaceHeight(B.x, B.z);
+  const s = new Site(ctx.b, B.x, B.z, B.rot, groundY);
   const tone = TONES[B.tone % TONES.length]!;
   switch (B.style) {
     case "senate": senate(s, B, rng, ctx); break;

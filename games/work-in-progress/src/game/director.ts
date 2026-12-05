@@ -468,17 +468,20 @@ export class Director {
     const actor = this.live.get(s.from);
     if (actor && (s.shot === "pov" || s.shot === "over_shoulder" || s.kind === "camera.follow")) return { pos: [0, 0, 0], to: null, fov };
     const an = this.anchorRaw(s.from);
+    const off = thirdsOffset(s.shot);
+    // Push the look target off-centre (rule of thirds) for composed shots.
+    const lookOff = new pc.Vec3(look.x + off.dx, look.y, look.z + off.dz);
     if (an) {
       if (Array.isArray(an)) {
-        const to = s.kind === "camera.move" ? pushIn(an, look, s.shot === "wide" ? 0.22 : 0.12) : pushIn(an, look, 0.04);
+        const to = s.kind === "camera.move" ? pushIn(an, lookOff, s.shot === "wide" ? 0.22 : 0.12) : pushIn(an, lookOff, 0.04);
         return { pos: an, to, fov };
       }
-      return { pos: an.pos, to: an.to ?? (s.kind === "camera.move" ? pushIn(an.pos, look, 0.2) : null), fov: an.fov ?? fov };
+      return { pos: an.pos, to: an.to ?? (s.kind === "camera.move" ? pushIn(an.pos, lookOff, 0.2) : null), fov: an.fov ?? fov };
     }
     // No anchor of that name: frame the look target by shot type (logged, never a broken camera).
     console.warn(`cutscene ${this.cut.id}: camera anchor "${s.from}" not staged; framing by shot type`);
     const dist = s.shot === "wide" ? 12 : s.shot === "close" ? 1.8 : 3.4;
-    return { pos: [look.x + dist * 0.7, look.y + (s.shot === "wide" ? 4 : 0.1), look.z + dist * 0.7], to: null, fov };
+    return { pos: [lookOff.x + dist * 0.7, lookOff.y + (s.shot === "wide" ? 4 : 0.1), lookOff.z + dist * 0.7], to: null, fov };
   }
 
   private updateCamera(dt: number): void {
@@ -520,7 +523,8 @@ export class Director {
       } else {
         if (!this.shotBase) this.shotBase = this.resolveShot(s);
         const b = this.shotBase;
-        const kk = s.kind === "camera.move" ? ease.sine(k) : ease.out(k);
+        // Smoother easing on camera moves: ease-in-out for cinematic feel.
+        const kk = s.kind === "camera.move" ? easeInOutCubic(k) : smootherstep(k);
         const to = b.to ?? b.pos;
         this.camPos.set(b.pos[0] + (to[0] - b.pos[0]) * kk, b.pos[1] + (to[1] - b.pos[1]) * kk, b.pos[2] + (to[2] - b.pos[2]) * kk);
         if (cam.camera) cam.camera.fov = b.fov;
@@ -686,6 +690,27 @@ export class Director {
 function pushIn(from: A3, look: pc.Vec3, k: number): A3 {
   return [from[0] + (look.x - from[0]) * k, from[1] + (look.y - from[1]) * k, from[2] + (look.z - from[2]) * k];
 }
+
+/** Rule-of-thirds offset: push the look target off-centre so shots read as
+ *  composed rather than centred. Amount depends on shot type. */
+function thirdsOffset(shot: string): { dx: number; dz: number } {
+  switch (shot) {
+    case "wide": return { dx: 2.4, dz: 0 };
+    case "medium": return { dx: 1.4, dz: 0 };
+    case "close": return { dx: 0.6, dz: 0 };
+    case "over_shoulder": return { dx: 0.3, dz: 0 };
+    default: return { dx: 0, dz: 0 };
+  }
+}
+
+/** Smoothstep: 0..1 with zero slope at both ends. */
+function smoothstep(t: number): number { return t * t * (3 - 2 * t); }
+/** Smootherstep: even smoother (zero 2nd derivative at ends). */
+function smootherstep(t: number): number { return t * t * t * (t * (t * 6 - 15) + 10); }
+/** Ease-in-out quad for camera moves. */
+function easeInOutQuad(t: number): number { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+/** Ease-in-out cubic. */
+function easeInOutCubic(t: number): number { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
 function dampYaw(a: number, b: number, rate: number, dt: number): number {
   const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));

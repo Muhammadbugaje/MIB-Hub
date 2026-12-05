@@ -238,5 +238,209 @@
    1.3104649977758527,
    4.220717191696167
   ]
+ },
+ "kenney_sedan": {
+  "file": "sedan.glb",
+  "source": "Kenney 3D Car Kit (CC0)",
+  "slots": [
+   {
+    "name": "Body",
+    "color": [
+     0.8,
+     0.2,
+     0.2
+    ]
+   },
+   {
+    "name": "Windows",
+    "color": [
+     0.1,
+     0.1,
+     0.15
+    ]
+   },
+   {
+    "name": "Wheels",
+    "color": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   },
+   {
+    "name": "Headlights",
+    "color": [
+     0.95,
+     0.9,
+     0.7
+    ]
+   },
+   {
+    "name": "TailLights",
+    "color": [
+     0.9,
+     0.1,
+     0.1
+    ]
+   }
+  ],
+  "size": [
+   1.6,
+   1.4,
+   4.2
+  ]
+ },
+ "kenney_sedan_sports": {
+  "file": "sedan-sports.glb",
+  "source": "Kenney 3D Car Kit (CC0)",
+  "slots": [
+   {
+    "name": "Body",
+    "color": [
+     0.2,
+     0.3,
+     0.8
+    ]
+   },
+   {
+    "name": "Windows",
+    "color": [
+     0.1,
+     0.1,
+     0.15
+    ]
+   },
+   {
+    "name": "Wheels",
+    "color": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   },
+   {
+    "name": "Headlights",
+    "color": [
+     0.95,
+     0.9,
+     0.7
+    ]
+   },
+   {
+    "name": "TailLights",
+    "color": [
+     0.9,
+     0.1,
+     0.1
+    ]
+   }
+  ],
+  "size": [
+   1.5,
+   1.2,
+   4.0
+  ]
+ },
+ "kenney_truck": {
+  "file": "truck.glb",
+  "source": "Kenney 3D Car Kit (CC0)",
+  "slots": [
+   {
+    "name": "Body",
+    "color": [
+     0.5,
+     0.5,
+     0.5
+    ]
+   },
+   {
+    "name": "Windows",
+    "color": [
+     0.1,
+     0.1,
+     0.15
+    ]
+   },
+   {
+    "name": "Wheels",
+    "color": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   },
+   {
+    "name": "Headlights",
+    "color": [
+     0.95,
+     0.9,
+     0.7
+    ]
+   },
+   {
+    "name": "TailLights",
+    "color": [
+     0.9,
+     0.1,
+     0.1
+    ]
+   }
+  ],
+  "size": [
+   2.0,
+   1.8,
+   5.2
+  ]
+ },
+ "kenney_van": {
+  "file": "van.glb",
+  "source": "Kenney 3D Car Kit (CC0)",
+  "slots": [
+   {
+    "name": "Body",
+    "color": [
+     0.4,
+     0.4,
+     0.5
+    ]
+   },
+   {
+    "name": "Windows",
+    "color": [
+     0.1,
+     0.1,
+     0.15
+    ]
+   },
+   {
+    "name": "Wheels",
+    "color": [
+     0.15,
+     0.15,
+     0.15
+    ]
+   },
+   {
+    "name": "Headlights",
+    "color": [
+     0.95,
+     0.9,
+     0.7
+    ]
+   },
+   {
+    "name": "TailLights",
+    "color": [
+     0.9,
+     0.1,
+     0.1
+    ]
+   }
+  ],
+  "size": [
+   1.9,
+   1.9,
+   4.6
+  ]
  }
 }

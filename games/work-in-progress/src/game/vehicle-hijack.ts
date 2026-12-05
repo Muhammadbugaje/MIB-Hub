@@ -49,9 +49,9 @@ export class VehicleHijack {
   active: VehicleState | null = null;
   spots: HijackSpot[] = [];
 
-  private readonly carTop = 16;
-  private readonly okadaTop = 12;
-  private readonly kekeTop = 10;
+  private readonly carTop = 22;
+  private readonly okadaTop = 16;
+  private readonly kekeTop = 14;
 
   constructor(sg: StoryGame, private carEntity: (key: string, colour: string) => pc.Entity) {
     this.sg = sg;
@@ -153,20 +153,20 @@ export class VehicleHijack {
     const effectiveTop = top * gearMul;
 
     // Acceleration: strong at low speed, tapers at high speed
-    const accel = throttle * 5 * (1 - a.speed / effectiveTop * 0.6);
-    const decel = brake * 12 + (a.handbrake ? 8 : 0) + 0.4 * Math.sign(a.speed);
+    const accel = throttle * 8 * (1 - a.speed / effectiveTop * 0.5);
+    const decel = brake * 8 + (a.handbrake ? 6 : 0) + 0.3 * Math.sign(a.speed);
     a.speed += (accel - decel) * dt;
     a.speed = Math.max(0, Math.min(effectiveTop, a.speed));
 
     // Drift physics: handbrake reduces grip, letting the back swing out
     const grip = a.handbrake ? 0.55 : 0.85;
-    const maxTurn = 1.7 / (1 + a.speed * 0.35);
+    const maxTurn = 2.2 / (1 + a.speed * 0.25);
     const steer = -moveX * maxTurn * grip;
-    a.yaw += steer * dt * Math.min(1, a.speed / 1.5 + 0.2);
+    a.yaw += steer * dt * Math.min(1, a.speed / 1.2 + 0.3);
 
     // Drift: when handbrake + turning at speed, slide sideways
-    if (a.handbrake && Math.abs(moveX) > 0.3 && a.speed > 3) {
-      const slide = Math.sin(a.yaw - steer * 0.5) * a.speed * 0.25 * dt;
+    if (a.handbrake && Math.abs(moveX) > 0.2 && a.speed > 2.5) {
+      const slide = Math.sin(a.yaw - steer * 0.5) * a.speed * 0.35 * dt;
       a.x += slide * 0.5;
       a.z += slide * 0.5;
       a.skidTimer = 0.3; // skid sound + smoke

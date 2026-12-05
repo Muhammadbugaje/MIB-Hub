@@ -124,6 +124,14 @@ export class CheatManager {
           sg.hours = 21.0;
           return "Cheat Activated: Time set to 9:00 PM!";
         }
+        case "wanted_max": {
+          sg.wanted.setLevel(5);
+          return "Cheat Activated: 5-STAR WANTED!";
+        }
+        case "wanted_clear": {
+          sg.wanted.setLevel(0);
+          return "Cheat Activated: Wanted cleared.";
+        }
         default: return `Unknown cheat action: ${action}`;
       }
     },

@@ -62,6 +62,7 @@ export class Hud {
   private enemyHealth: HTMLElement | null = null;
   private enemyHealthBar: HTMLElement | null = null;
   private enemyHealthName: HTMLElement | null = null;
+  private wantedStars: HTMLElement | null = null;
   private phone: HTMLElement | null = null;
   private phoneMission: HTMLElement | null = null;
   private phoneGoals: HTMLElement | null = null;
@@ -128,6 +129,10 @@ export class Hud {
     const hint = el("div", "wip-hint");
     hint.innerHTML = "<b>WASD</b> move · <b>Shift</b> run · <b>drag</b> look · <b>E</b> talk / use / doors · <b>1-3</b> reply · <b>J</b> journal · <b>T</b> time · <b>M</b> sound · <b>H</b> hide";
     this.hud.append(brand, this.clock, this.mode, hint, this.stats);
+    // Wanted stars (shown when heat > 0).
+    this.wantedStars = el("div", "wip-wanted");
+    this.wantedStars.style.cssText = "position:absolute;right:16px;top:56px;font:700 14px system-ui;color:#ff4d4d;text-shadow:0 1px 4px rgba(0,0,0,0.8);pointer-events:none";
+    this.hud.append(this.wantedStars);
     this.hud.hidden = true;
     this.sub.hidden = true;
     this.skip.hidden = true;
@@ -365,6 +370,17 @@ export class Hud {
       const fill = this.playerHealthBar.firstElementChild as HTMLElement | null;
       if (fill) fill.style.width = `${Math.round(Math.max(0, Math.min(1, health)) * 100)}%`;
     }
+  }
+
+  /** Show/hide wanted stars and heat bar. */
+  setWanted(level: number, heatPct: number): void {
+    if (!this.wantedStars) return;
+    if (level <= 0) {
+      this.wantedStars.textContent = "";
+      return;
+    }
+    const stars = "★".repeat(level) + "☆".repeat(5 - level);
+    this.wantedStars.textContent = `${stars}  Heat ${Math.round(heatPct * 100)}%`;
   }
 
   /** Show a phone tab by id. */

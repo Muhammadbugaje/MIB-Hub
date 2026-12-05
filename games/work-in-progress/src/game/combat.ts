@@ -266,9 +266,13 @@ export class Combat {
           z: Math.cos(a.yaw) * w.knock * (kind === "heavy" ? 1.5 : 1.0),
         };
         a.t = kind === "light" ? 0.35 : 0.5;
-        this.sg.sfxs.play(kind === "light" ? "fight_punch_hit" : "fight_kick_hit");
+        this.sg.sfxs.play(kind === "light" ? "punch" : "fight_kick_hit");
         this.camShake = kind === "light" ? 0.1 : 0.18;
         this.hitStop = kind === "light" ? 0.04 : 0.08;
+        // Committing assault in public raises wanted heat (witnesses dedup repeat crimes).
+        if (a.castId === "player") {
+          this.sg.wanted.commit("assault", a.person.root.getPosition().toArray() as [number, number, number]);
+        }
       }
     } else if (inRange && b.iframes > 0) {
       // Dodge avoided the attack entirely.

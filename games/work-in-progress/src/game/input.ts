@@ -85,10 +85,28 @@ export class Input {
       e.preventDefault();
     }, { passive: false });
     on(canvas, "contextmenu", (e: Event) => e.preventDefault());
+    // Touch: claim only touches that drive the game. UI taps fall through to
+    // the browser's normal click so menu buttons, the title "Tap to start"
+    // and form controls all work on phones.
     on(el, "touchstart", (e: TouchEvent) => this.touchStart(e), { passive: false });
     on(el, "touchmove", (e: TouchEvent) => this.touchMove(e), { passive: false });
     on(el, "touchend", (e: TouchEvent) => this.touchEnd(e));
     on(el, "touchcancel", (e: TouchEvent) => this.touchEnd(e));
+    // Fallback: some mobile browsers suppress click after preventDefault on
+    // touchstart. Re-dispatch game taps as clicks so UI never gets stuck.
+    on(el, "click", (e: MouseEvent) => this.onClick(e), { passive: false });
+  }
+
+  /** Click fallback: if a touch was claimed as a game touch, synthesize the
+   *  corresponding key so UI-bound taps (title, menu buttons) still register. */
+  private onClick(e: MouseEvent): void {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    // Never steal clicks from actual UI elements — they handle themselves.
+    if (Input.isUi(target)) return;
+    // A click on the game canvas with no UI under it: treat as a tap to
+    // advance the title / wake the menu on phones.
+    this.pressedQ.add("tap");
   }
 
   /** Show the on-screen joystick and run button (phones and tablets). */
@@ -169,7 +187,12 @@ export class Input {
       ".wip-chips .wip-chip--text",
       ".wip-opts",
       ".wip-play",
-      ".wip-stick, .wip-knob, .wip-run, .wip-punch, .wip-kick, .wip-block",
+      ".wip-stick, .wip-knob, .wip-run, .wip-punch, .wip-kick, .wip-block, .wip-phone-btn",
+      ".wip-pause-btn, .wip-map-btn",
+      ".wip-hud, .wip-clock, .wip-mode, .wip-hint, .wip-stats, .wip-brand, .wip-badge",
+      ".wip-action-hint, .wip-enemy-health, .wip-player-health",
+      ".wip-phone, .wip-phone-tab, .wip-phone-section li",
+      ".wip-skip, .wip-toast",
     ];
     return uiSelectors.some(selector => el.closest(selector));
   }

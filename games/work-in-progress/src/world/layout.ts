@@ -100,6 +100,8 @@ export interface Building {
   style: Style;
   x: number;
   z: number;
+  /** Ground height at this building's position (defaults to surfaceHeight at build time). */
+  y?: number;
   /** Rotation about y (radians); the front faces local +z. 0 = faces south, PI = north, PI/2 = east, -PI/2 = west. */
   rot: number;
   w: number;
@@ -443,7 +445,9 @@ function plantTrees(): TreeSpot[] {
   const rng = makeRng(77);
   const out: TreeSpot[] = [];
   const add = (kind: TreeKind, x: number, z: number, scale = rng.range(0.85, 1.2)) => {
-    if (kind !== "far" && (nearRoad(x, z, 4.2) || insideBuilding(x, z, 1.2) || inLake(x, z, 3) || inStadium(x, z, 3) || inPitch(x, z, 3) || nearTeslaCoil(x, z, 4))) return;
+    // Keep trees well clear of buildings (3 m margin), roads (4.2 m), water,
+    // the stadium, the pitch and the Tesla coil fence.
+    if (kind !== "far" && (nearRoad(x, z, 4.2) || insideBuilding(x, z, 3.0) || inLake(x, z, 3) || inStadium(x, z, 3) || inPitch(x, z, 3) || nearTeslaCoil(x, z, 4))) return;
     if (inReserved(x, z, kind === "far" ? 6 : 1)) return;
     out.push({ kind, x, z, scale, rot: rng.range(0, 2 * PI) });
   };

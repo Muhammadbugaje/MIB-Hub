@@ -71,6 +71,18 @@
       "name": "Set to Nighttime",
       "desc": "Fast-forward to dark night (21:00)",
       "action": "set_night"
+    },
+    {
+      "code": "WANTED",
+      "name": "Max Wanted",
+      "desc": "Set wanted level to 5 stars",
+      "action": "wanted_max"
+    },
+    {
+      "code": "COPSOFF",
+      "name": "Clear Wanted",
+      "desc": "Clear wanted level and despawn cops",
+      "action": "wanted_clear"
     }
   ]
 }
