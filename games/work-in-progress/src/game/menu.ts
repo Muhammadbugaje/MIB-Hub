@@ -349,6 +349,7 @@ export class Menu {
     this.root.addEventListener("pointerdown", (e) => {
       if (this.current === "title") {
         e.preventDefault();
+        e.stopPropagation();
         this.unlock();
         this.showScreen("main");
       }
@@ -357,6 +358,7 @@ export class Menu {
       const touch = e.touches ? e.touches[0] : e;
       if (this.current === "title") {
         e.preventDefault();
+        e.stopPropagation();
         this.unlock();
         this.showScreen("main");
       }
@@ -468,6 +470,7 @@ export class Menu {
       };
       b.addEventListener("touchstart", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         this.blip("ok");
         f();
       }, {passive: false});
