@@ -458,28 +458,13 @@ export class Menu {
       b.type = "button";
       b.append(el("span", "", label), el("small", "", sub));
       if (disabled) b.disabled = true;
+      /* Exactly one handler. The browser synthesises click after a tap now that
+       * input.ts no longer preventDefaults UI touches, so this single onclick
+       * covers both the mouse and the phone — and can only fire once per tap. */
       b.onclick = () => {
         this.blip("ok");
         f();
       };
-      b.onclick = () => {
-        this.blip("ok");
-        f();
-      };
-      /* Minimal touch highlight - passive: true lets click flow naturally after touchend */
-      b.addEventListener("touchstart", (e) => {
-        this.blip("ok");
-        f();
-      }, {passive: true});
-      b.onclick = () => {
-        this.blip("ok");
-        f();
-      };
-      /* Minimal touch highlight - passive: true lets click flow naturally after touchend */
-      b.addEventListener("touchstart", (e) => {
-        this.blip("ok");
-        f();
-      }, {passive: true});
       b.onmouseenter = () => {
         this.blip("move");
         const i = this.focusList.indexOf(b);

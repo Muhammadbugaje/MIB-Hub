@@ -43,6 +43,9 @@ export class Input {
   private lastY = 0;
   private stick = { id: -1, ox: 0, oy: 0, x: 0, y: 0 };
   private lookTouch = { id: -1, x: 0, y: 0 };
+  /** Touches this input claimed as game touches in touchstart (ids). touchend may
+   *  only preventDefault these — anything else is a UI tap and must keep its click. */
+  private claimed = new Set<number>();
   private touchRun = false;
   private showStick = false;
   private showRun = false;
@@ -202,6 +205,7 @@ export class Input {
     for (const t of Array.from(e.changedTouches)) {
       if (Input.isUi(t.target)) continue;
       game = true;
+      this.claimed.add(t.identifier);
       if (t.clientX < window.innerWidth * 0.50 && this.stick.id < 0) {
         this.stick = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY };
         if (this.stickEl) {
@@ -248,12 +252,13 @@ export class Input {
       }
       if (t.identifier === this.lookTouch.id) this.lookTouch.id = -1;
     }
-    // Also prevent default for game touches when ending
-    const game = Array.from(e.changedTouches).some((t) => {
-      if (t.clientX < window.innerWidth * 0.45 && this.stick.id < 0) return true;
-      if (t.clientX >= window.innerWidth * 0.45) return true;
-      return false;
-    });
+    // Swallow the default only for touches this input actually claimed as game
+    // touches in touchstart. A geometric guess here claimed *every* tap, which
+    // cancelled the browser's synthetic click and made menus untappable on phones.
+    let game = false;
+    for (const t of Array.from(e.changedTouches)) {
+      if (this.claimed.delete(t.identifier)) game = true;
+    }
     if (game) e.preventDefault();
   }
 
