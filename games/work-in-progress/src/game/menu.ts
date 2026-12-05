@@ -471,7 +471,14 @@ export class Menu {
       b.addEventListener("touchstart", (e) => {
         this.blip("ok");
         f();
-      }, {passive: false});
+      });
+      /* Click fallback - guaranteed to work on all devices including Safari MacBook */
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.blip("ok");
+        f();
+      });
       b.addEventListener("mousedown", (e) => {
         this.blip("ok");
         f();
