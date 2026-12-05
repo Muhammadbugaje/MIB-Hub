@@ -436,6 +436,15 @@ export class Menu {
     });
     logo.append(h, el("div", "mn-rule"), el("p", "", "Freshers' week. Make yourself at home."), el("span", "mn-badge", "Early build"));
     s.append(logo, el("div", "mn-press", matchMedia("(pointer: coarse)").matches ? "Tap to start" : "Press any key to start"));
+    /* Tap handler - passive: true lets click flow naturally after touchend on phones;
+       works on MacBook with native mouse click too */
+    s.addEventListener("click", () => {
+      this.unlock();
+      this.showScreen("main");
+    });
+    s.addEventListener("touchstart", (e) => {
+      /* passive: true lets the click flow naturally after touchend */
+    }, {passive: true});
   }
 
   private buildMain(): void {
