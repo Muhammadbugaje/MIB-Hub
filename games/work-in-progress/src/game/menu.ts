@@ -471,6 +471,11 @@ export class Menu {
         this.blip("ok");
         f();
       }, {passive: false});
+      b.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        this.blip("ok");
+        f();
+      });
       b.onclick = () => {
         this.blip("ok");
         f();

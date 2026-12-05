@@ -1681,6 +1681,3669 @@ function bySignNear(sign: string) {
   return bySign(sign);
 }
 
+const m011: MissionDef = {
+  id: "m011",
+  hour: 21.0,
+  calendar: "Mon · Week 6 · Exam Week · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    p.journal.entries.push("Exam Week Memories");
+    return ["₦200 exam stipend", "Reduced stress"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m011", 1);
+        g.ui.showCard("Exam Week", "Shamsu's tutorial begins", "Simple at first...", [], 3600);
+        g.sfxs.play("phone_text");
+        await g.talk("npc.shamsu", "Join the tutorial");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m011", 2);
+        await g.cutscene("cut_m011_open");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m011", 3);
+        await g.minigame(() => g.mini.lecture());
+      },
+    },
+    {
+      n: 4,
+      run: async (g) => {
+        obj(g, "m011", 4);
+        await g.cutscene("cut_m011_mid_1");
+      },
+    },
+    {
+      n: 5,
+      run: async (g) => {
+        obj(g, "m011", 5);
+        await g.minigame(() => g.mini.lecture());
+      },
+    },
+    {
+      n: 6,
+      run: async (g) => {
+        obj(g, "m011", 6);
+        await g.cutscene("cut_m011_close");
+      },
+    },
+  ],
+};
+const m012: MissionDef = {
+  id: "m012",
+  hour: 8.0,
+  calendar: "Tue · Week 7 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 300;
+    return ["₦300", "Progress report"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m012", 1);
+        await g.cutscene("cut_m012_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m012", 2);
+        await g.talk("npc.mubarak", "Visit the farm");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m012", 3);
+        await g.cutscene("cut_m012_close");
+      },
+    },
+  ],
+};
+const m013: MissionDef = {
+  id: "m013",
+  hour: 7.0,
+  calendar: "Wed · Week 8 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Campus map"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m013", 1);
+        await g.cutscene("cut_m013_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m013", 2);
+        await g.talk("npc.mum", "Check the note");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m013", 3);
+        await g.cutscene("cut_m013_close");
+      },
+    },
+  ],
+};
+const m014: MissionDef = {
+  id: "m014",
+  hour: 16.0,
+  calendar: "Thu · Week 8 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 250;
+    p.journal.entries.push("Library Memory");
+    return ["₦250", "Research credit"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m014", 1);
+        await g.cutscene("cut_m014_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m014", 2);
+        await g.use("book", "Check out the book", () => W(g.at("lib_centre"), "the Library"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m014", 3);
+        await g.cutscene("cut_m014_close");
+      },
+    },
+  ],
+};
+const m015: MissionDef = {
+  id: "m015",
+  hour: 11.0,
+  calendar: "Fri · Week 9 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 100;
+    return ["₦100", "Early dismissal"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m015", 1);
+        await g.cutscene("cut_m015_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m015", 2);
+        await g.talk("npc.baba_porter", "Carry the bag");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m015", 3);
+        await g.cutscene("cut_m015_close");
+      },
+    },
+  ],
+};
+const m016: MissionDef = {
+  id: "m016",
+  hour: 14.0,
+  calendar: "Fri · Week 9 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Project leads"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m016", 1);
+        await g.cutscene("cut_m016_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m016", 2);
+        await g.talk("npc.dad", "Discuss the project");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m016", 3);
+        await g.cutscene("cut_m016_close");
+      },
+    },
+  ],
+};
+const m017: MissionDef = {
+  id: "m017",
+  hour: 9.0,
+  calendar: "Sat · Week 10 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 500;
+    return ["₦500", "Projector loan"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m017", 1);
+        await g.cutscene("cut_m017_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m017", 2);
+        await g.put("npc.madison", { pos: g.at("student_quad"), where: "world" }, 0);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m017", 3);
+        await g.cutscene("cut_m017_close");
+      },
+    },
+  ],
+};
+const m018: MissionDef = {
+  id: "m018",
+  hour: 16.0,
+  calendar: "Sat · Week 10 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 400;
+    p.journal.entries.push("Market Find");
+    return ["₦400", "Market credit"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m018", 1);
+        await g.cutscene("cut_m018_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m018", 2);
+        await g.use("kola", "Buy kola nut", () => W(g.at("market_stall"), "the Market"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m018", 3);
+        await g.cutscene("cut_m018_close");
+      },
+    },
+  ],
+};
+const m019: MissionDef = {
+  id: "m019",
+  hour: 7.0,
+  calendar: "Mon · Week 11 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    return ["₦200", "Night walk"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m019", 1);
+        await g.cutscene("cut_m019_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m019", 2);
+        await g.talk("npc.roomie", "Walk the corridor");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m019", 3);
+        await g.cutscene("cut_m019_close");
+      },
+    },
+  ],
+};
+const m020: MissionDef = {
+  id: "m020",
+  hour: 8.0,
+  calendar: "Tue · Week 11 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 250;
+    p.journal.entries.push("Farm Memory");
+    return ["₦250", "Farm key"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m020", 1);
+        await g.cutscene("cut_m020_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m020", 2);
+        await g.use("bicycle", "Ride to farm", () => W(frontOf(B.spot, 3.5), "the Farm Gate"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m020", 3);
+        await g.cutscene("cut_m020_close");
+      },
+    },
+  ],
+};
+const m021: MissionDef = {
+  id: "m021",
+  hour: 17.0,
+  calendar: "Wed · Week 12 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 300;
+    return ["₦300", "Exam prep"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m021", 1);
+        await g.cutscene("cut_m021_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m021", 2);
+        await g.talk("npc.mum", "Prepare for exams");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m021", 3);
+        await g.cutscene("cut_m021_close");
+      },
+    },
+  ],
+};
+const m022: MissionDef = {
+  id: "m022",
+  hour: 12.0,
+  calendar: "Thu · Week 12 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 180;
+    return ["₦180", "Project complete"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m022", 1);
+        await g.cutscene("cut_m022_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m022", 2);
+        await g.use("logbook", "Check the logbook", () => W(g.at("logbook_table"), "the Lab"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m022", 3);
+        await g.cutscene("cut_m022_close");
+      },
+    },
+  ],
+};
+const m023: MissionDef = {
+  id: "m023",
+  hour: 7.0,
+  calendar: "Fri · Week 13 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 220;
+    return ["₦220", "End of term"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m023", 1);
+        await g.cutscene("cut_m023_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m023", 2);
+        await g.talk("npc.baba_porter", "End of term thanks");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m023", 3);
+        await g.cutscene("cut_m023_close");
+      },
+    },
+  ],
+};
+const m024: MissionDef = {
+  id: "m024",
+  hour: 18.0,
+  calendar: "Sat · Week 13 · Late Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 500;
+    p.journal.entries.push("Term Summary");
+    return ["₦500", "Term finished"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m024", 1);
+        await g.cutscene("cut_m024_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m024", 2);
+        await g.talk("npc.mum", "Term summary");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m024", 3);
+        await g.cutscene("cut_m024_close");
+      },
+    },
+  ],
+};
+const m025: MissionDef = {
+  id: "m025",
+  hour: 7.0,
+  calendar: "Mon · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 100;
+    p.journal.entries.push("Stalite Memory");
+    return ["₦100", "Foundations knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m025", 1);
+        await g.cutscene("cut_m025_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m025", 2);
+        await g.talk("npc.mum", "Stalite lesson");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m025", 3);
+        await g.cutscene("cut_m025_close");
+      },
+    },
+  ],
+};
+const m026: MissionDef = {
+  id: "m026",
+  hour: 14.0,
+  calendar: "Tue · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    return ["₦200", "Opening knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m026", 1);
+        await g.cutscene("cut_m026_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m026", 2);
+        await g.talk("npc.mum", "Opening speech");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m026", 3);
+        await g.cutscene("cut_m026_close");
+      },
+    },
+  ],
+};
+const m027: MissionDef = {
+  id: "m027",
+  hour: 11.0,
+  calendar: "Wed · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Plug knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m027", 1);
+        await g.cutscene("cut_m027_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m027", 2);
+        await g.use("plug", "Buy plug", () => W(g.at("tech_stall"), "the Tech Stall"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m027", 3);
+        await g.cutscene("cut_m027_close");
+      },
+    },
+  ],
+};
+const m028: MissionDef = {
+  id: "m028",
+  hour: 16.0,
+  calendar: "Thu · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 250;
+    return ["₦250", "Diploma knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m028", 1);
+        await g.cutscene("cut_m028_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m028", 2);
+        await g.use("diploma", "Get diploma", () => W(g.at("diploma_table"), "the Admin Office"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m028", 3);
+        await g.cutscene("cut_m028_close");
+      },
+    },
+  ],
+};
+const m029: MissionDef = {
+  id: "m029",
+  hour: 9.0,
+  calendar: "Fri · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 180;
+    return ["₦180", "Library knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m029", 1);
+        await g.cutscene("cut_m029_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m029", 2);
+        await g.talk("npc.librarian", "Library rules");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m029", 3);
+        await g.cutscene("cut_m029_close");
+      },
+    },
+  ],
+};
+const m030: MissionDef = {
+  id: "m030",
+  hour: 13.0,
+  calendar: "Tue · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 220;
+    return ["₦220", "Sport knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m030", 1);
+        await g.cutscene("cut_m030_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m030", 2);
+        await g.talk("npc.sports", "Sports session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m030", 3);
+        await g.cutscene("cut_m030_close");
+      },
+    },
+  ],
+};
+const m031: MissionDef = {
+  id: "m031",
+  hour: 16.0,
+  calendar: "Wed · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 280;
+    return ["₦280", "Theatre knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m031", 1);
+        await g.cutscene("cut_m031_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m031", 2);
+        await g.talk("npc.theatre", "Theatre session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m031", 3);
+        await g.cutscene("cut_m031_close");
+      },
+    },
+  ],
+};
+const m032: MissionDef = {
+  id: "m032",
+  hour: 11.0,
+  calendar: "Thu · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 170;
+    return ["₦170", "Café knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m032", 1);
+        await g.cutscene("cut_m032_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m032", 2);
+        await g.talk("npc.cafeteria", "Café session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m032", 3);
+        await g.cutscene("cut_m032_close");
+      },
+    },
+  ],
+};
+const m033: MissionDef = {
+  id: "m033",
+  hour: 10.0,
+  calendar: "Fri · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Admin knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m033", 1);
+        await g.cutscene("cut_m033_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m033", 2);
+        await g.use("form", "Fill form", () => W(g.at("admin_table"), "the Admin Office"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m033", 3);
+        await g.cutscene("cut_m033_close");
+      },
+    },
+  ],
+};
+const m034: MissionDef = {
+  id: "m034",
+  hour: 14.0,
+  calendar: "Mon · Week 4 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 310;
+    return ["₦310", "Eng knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m034", 1);
+        await g.cutscene("cut_m034_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m034", 2);
+        await g.talk("npc.eng", "Engineering session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m034", 3);
+        await g.cutscene("cut_m034_close");
+      },
+    },
+  ],
+};
+const m035: MissionDef = {
+  id: "m035",
+  hour: 11.0,
+  calendar: "Tue · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Medical knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m035", 1);
+        await g.cutscene("cut_m035_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m035", 2);
+        await g.talk("npc.medical", "Medical session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m035", 3);
+        await g.cutscene("cut_m035_close");
+      },
+    },
+  ],
+};
+const m036: MissionDef = {
+  id: "m036",
+  hour: 15.0,
+  calendar: "Wed · Week 4 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Sports 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m036", 1);
+        await g.cutscene("cut_m036_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m036", 2);
+        await g.talk("npc.sports", "Sports session 2");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m036", 3);
+        await g.cutscene("cut_m036_close");
+      },
+    },
+  ],
+};
+const m037: MissionDef = {
+  id: "m037",
+  hour: 9.0,
+  calendar: "Thu · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Med hall knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m037", 1);
+        await g.cutscene("cut_m037_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m037", 2);
+        await g.talk("npc.medhall", "Med hall session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m037", 3);
+        await g.cutscene("cut_m037_close");
+      },
+    },
+  ],
+};
+const m038: MissionDef = {
+  id: "m038",
+  hour: 17.0,
+  calendar: "Thu · Week 4 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 400;
+    p.journal.entries.push("Mall Memory");
+    return ["₦400", "Mall knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m038", 1);
+        await g.cutscene("cut_m038_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m038", 2);
+        await g.use("card", "Get card", () => W(g.at("mall_info"), "the Mall Info"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m038", 3);
+        await g.cutscene("cut_m038_close");
+      },
+    },
+  ],
+};
+const m039: MissionDef = {
+  id: "m039",
+  hour: 10.0,
+  calendar: "Fri · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Lab knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m039", 1);
+        await g.cutscene("cut_m039_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m039", 2);
+        await g.use("kit", "Lab kit", () => W(g.at("lab_table"), "the Lab"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m039", 3);
+        await g.cutscene("cut_m039_close");
+      },
+    },
+  ],
+};
+const m040: MissionDef = {
+  id: "m040",
+  hour: 14.0,
+  calendar: "Mon · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 320;
+    return ["₦320", "Shop knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m040", 1);
+        await g.cutscene("cut_m040_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m040", 2);
+        await g.talk("npc.shop", "Shop session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m040", 3);
+        await g.cutscene("cut_m040_close");
+      },
+    },
+  ],
+};
+const m041: MissionDef = {
+  id: "m041",
+  hour: 12.0,
+  calendar: "Tue · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Note knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m041", 1);
+        await g.cutscene("cut_m041_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m041", 2);
+        await g.talk("npc.admin", "Admin session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m041", 3);
+        await g.cutscene("cut_m041_close");
+      },
+    },
+  ],
+};
+const m042: MissionDef = {
+  id: "m042",
+  hour: 16.0,
+  calendar: "Wed · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦380", "Market 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m042", 1);
+        await g.cutscene("cut_m042_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m042", 2);
+        await g.use("market2", "Market2 stall", () => W(g.at("market2_stall"), "the Market2"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m042", 3);
+        await g.cutscene("cut_m042_close");
+      },
+    },
+  ],
+};
+const m043: MissionDef = {
+  id: "m043",
+  hour: 11.0,
+  calendar: "Thu · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 170;
+    return ["₦170", " farm knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m043", 1);
+        await g.cutscene("cut_m043_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m043", 2);
+        await g.talk("npc.farm", "Farm session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m043", 3);
+        await g.cutscene("cut_m043_close");
+      },
+    },
+  ],
+};
+const m044: MissionDef = {
+  id: "m044",
+  hour: 15.0,
+  calendar: "Fri · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 420;
+    return ["₦420", "Term knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m044", 1);
+        await g.cutscene("cut_m044_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m044", 2);
+        await g.talk("npc.term", "Term session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m044", 3);
+        await g.cutscene("cut_m044_close");
+      },
+    },
+  ],
+};
+const m045: MissionDef = {
+  id: "m045",
+  hour: 11.0,
+  calendar: "Mon · Week 6 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Exam knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m045", 1);
+        await g.cutscene("cut_m045_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m045", 2);
+        await g.talk("npc.exam", "Exam session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m045", 3);
+        await g.cutscene("cut_m045_close");
+      },
+    },
+  ],
+};
+const m046: MissionDef = {
+  id: "m046",
+  hour: 14.0,
+  calendar: "Mon · Week 6 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 360;
+    return ["₦360", "Project 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m046", 1);
+        await g.cutscene("cut_m046_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m046", 2);
+        await g.talk("npc.proj2", "Project 2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m046", 3);
+        await g.cutscene("cut_m046_close");
+      },
+    },
+  ],
+};
+const m047: MissionDef = {
+  id: "m047",
+  hour: 10.0,
+  calendar: "Mon · Week 7 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Projector knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m047", 1);
+        await g.cutscene("cut_m047_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m047", 2);
+        await g.put("npc.madison", { pos: g.at("student_quad"), where: "world" }, 0);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m047", 3);
+        await g.cutscene("cut_m047_close");
+      },
+    },
+  ],
+};
+const m048: MissionDef = {
+  id: "m048",
+  hour: 16.0,
+  calendar: "Tue · Week 7 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 450;
+    return ["₦450", "Complete knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m048", 1);
+        await g.cutscene("cut_m048_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m048", 2);
+        await g.talk("npc.complete", "Complete session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m048", 3);
+        await g.cutscene("cut_m048_close");
+      },
+    },
+  ],
+};
+const m049: MissionDef = {
+  id: "m049",
+  hour: 7.0,
+  calendar: "Mon · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 100;
+    return ["₦100", "Start knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m049", 1);
+        await g.cutscene("cut_m049_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m049", 2);
+        await g.talk("npc.mum", "Start session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m049", 3);
+        await g.cutscene("cut_m049_close");
+      },
+    },
+  ],
+};
+const m050: MissionDef = {
+  id: "m050",
+  hour: 14.0,
+  calendar: "Tue · Week 1 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    return ["₦200", "Progress 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m050", 1);
+        await g.cutscene("cut_m050_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m050", 2);
+        await g.use("book2", "Get book2", () => W(g.at("lib_centre2"), "the Library2"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m050", 3);
+        await g.cutscene("cut_m050_close");
+      },
+    },
+  ],
+};
+const m051: MissionDef = {
+  id: "m051",
+  hour: 11.0,
+  calendar: "Wed · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Lab 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m051", 1);
+        await g.cutscene("cut_m051_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m051", 2);
+        await g.use("kit2", "Lab kit2", () => W(g.at("lab_table2"), "the Lab2"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m051", 3);
+        await g.cutscene("cut_m051_close");
+      },
+    },
+  ],
+};
+const m052: MissionDef = {
+  id: "m052",
+  hour: 11.0,
+  calendar: "Thu · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Admin 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m052", 1);
+        await g.cutscene("cut_m052_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m052", 2);
+        await g.use("form2", "Fill form2", () => W(g.at("admin_table2"), "the Admin Office2"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m052", 3);
+        await g.cutscene("cut_m052_close");
+      },
+    },
+  ],
+};
+const m053: MissionDef = {
+  id: "m053",
+  hour: 11.0,
+  calendar: "Fri · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Medical 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m053", 1);
+        await g.cutscene("cut_m053_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m053", 2);
+        await g.talk("npc.medical2", "Medical2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m053", 3);
+        await g.cutscene("cut_m053_close");
+      },
+    },
+  ],
+};
+const m054: MissionDef = {
+  id: "m054",
+  hour: 15.0,
+  calendar: "Mon · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 310;
+    return ["₦310", "Eng 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m054", 1);
+        await g.cutscene("cut_m054_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m054", 2);
+        await g.talk("npc.eng2", "Eng2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m054", 3);
+        await g.cutscene("cut_m054_close");
+      },
+    },
+  ],
+};
+const m055: MissionDef = {
+  id: "m055",
+  hour: 11.0,
+  calendar: "Tue · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Medical 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m055", 1);
+        await g.cutscene("cut_m055_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m055", 2);
+        await g.talk("npc.medical3", "Medical3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m055", 3);
+        await g.cutscene("cut_m055_close");
+      },
+    },
+  ],
+};
+const m056: MissionDef = {
+  id: "m056",
+  hour: 16.0,
+  calendar: "Tue · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Sports 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m056", 1);
+        await g.cutscene("cut_m056_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m056", 2);
+        await g.talk("npc.sports3", "Sports3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m056", 3);
+        await g.cutscene("cut_m056_close");
+      },
+    },
+  ],
+};
+const m057: MissionDef = {
+  id: "m057",
+  hour: 9.0,
+  calendar: "Wed · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Med hall 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m057", 1);
+        await g.cutscene("cut_m057_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m057", 2);
+        await g.talk("npc.medhall2", "Med hall2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m057", 3);
+        await g.cutscene("cut_m057_close");
+      },
+    },
+  ],
+};
+const m058: MissionDef = {
+  id: "m058",
+  hour: 10.0,
+  calendar: "Thu · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Lab 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m058", 1);
+        await g.cutscene("cut_m058_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m058", 2);
+        await g.use("kit3", "Lab kit3", () => W(g.at("lab_table3"), "the Lab3"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m058", 3);
+        await g.cutscene("cut_m058_close");
+      },
+    },
+  ],
+};
+const m059: MissionDef = {
+  id: "m059",
+  hour: 10.0,
+  calendar: "Thu · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Lab 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m059", 1);
+        await g.cutscene("cut_m059_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m059", 2);
+        await g.use("kit3", "Lab kit3", () => W(g.at("lab_table3"), "the Lab3"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m059", 3);
+        await g.cutscene("cut_m059_close");
+      },
+    },
+  ],
+};
+const m060: MissionDef = {
+  id: "m060",
+  hour: 14.0,
+  calendar: "Fri · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Sports 4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m060", 1);
+        await g.cutscene("cut_m060_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m060", 2);
+        await g.talk("npc.sports4", "Sports4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m060", 3);
+        await g.cutscene("cut_m060_close");
+      },
+    },
+  ],
+};
+const m061: MissionDef = {
+  id: "m061",
+  hour: 11.0,
+  calendar: "Mon · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Eng 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m061", 1);
+        await g.cutscene("cut_m061_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m061", 2);
+        await g.talk("npc.eng3", "Eng3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m061", 3);
+        await g.cutscene("cut_m061_close");
+      },
+    },
+  ],
+};
+const m062: MissionDef = {
+  id: "m062",
+  hour: 15.0,
+  calendar: "Thu · Week 4 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦380", "Med hall 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m062", 1);
+        await g.cutscene("cut_m062_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m062", 2);
+        await g.talk("npc.medhall3", "Med hall3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m062", 3);
+        await g.cutscene("cut_m062_close");
+      },
+    },
+  ],
+};
+const m063: MissionDef = {
+  id: "m063",
+  hour: 9.0,
+  calendar: "Fri · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Exam 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m063", 1);
+        await g.cutscene("cut_m063_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m063", 2);
+        await g.talk("npc.exam2", "Exam2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m063", 3);
+        await g.cutscene("cut_m063_close");
+      },
+    },
+  ],
+};
+const m064: MissionDef = {
+  id: "m064",
+  hour: 11.0,
+  calendar: "Mon · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Project 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m064", 1);
+        await g.cutscene("cut_m064_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m064", 2);
+        await g.talk("npc.proj3", "Proj3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m064", 3);
+        await g.cutscene("cut_m064_close");
+      },
+    },
+  ],
+};
+const m065: MissionDef = {
+  id: "m065",
+  hour: 14.0,
+  calendar: "Mon · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 360;
+    return ["₦360", "Project 4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m065", 1);
+        await g.cutscene("cut_m065_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m065", 2);
+        await g.talk("npc.proj4", "Proj4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m065", 3);
+        await g.cutscene("cut_m065_close");
+      },
+    },
+  ],
+};
+const m066: MissionDef = {
+  id: "m066",
+  hour: 10.0,
+  calendar: "Tue · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Projector 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m066", 1);
+        await g.cutscene("cut_m066_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m066", 2);
+        await g.put("npc.madison2", { pos: g.at("student_quad2"), where: "world" }, 0);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m066", 3);
+        await g.cutscene("cut_m066_close");
+      },
+    },
+  ],
+};
+const m067: MissionDef = {
+  id: "m067",
+  hour: 14.0,
+  calendar: "Tue · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 370;
+    return ["₦370", "Project 5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m067", 1);
+        await g.cutscene("cut_m067_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m067", 2);
+        await g.talk("npc.proj5", "Proj5 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m067", 3);
+        await g.cutscene("cut_m067_close");
+      },
+    },
+  ],
+};
+const m068: MissionDef = {
+  id: "m068",
+  hour: 11.0,
+  calendar: "Wed · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Projector 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m068", 1);
+        await g.cutscene("cut_m068_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m068", 2);
+        await g.talk("npc.proj3", "Proj3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m068", 3);
+        await g.cutscene("cut_m068_close");
+      },
+    },
+  ],
+};
+const m069: MissionDef = {
+  id: "m069",
+  hour: 14.0,
+  calendar: "Wed · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 370;
+    return ["₦370", "Project 6 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m069", 1);
+        await g.cutscene("cut_m069_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m069", 2);
+        await g.talk("npc.proj6", "Proj6 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m069", 3);
+        await g.cutscene("cut_m069_close");
+      },
+    },
+  ],
+};
+const m070: MissionDef = {
+  id: "m070",
+  hour: 11.0,
+  calendar: "Thu · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Exam 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m070", 1);
+        await g.cutscene("cut_m070_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m070", 2);
+        await g.talk("npc.exam3", "Exam3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m070", 3);
+        await g.cutscene("cut_m070_close");
+      },
+    },
+  ],
+};
+const m071: MissionDef = {
+  id: "m071",
+  hour: 14.0,
+  calendar: "Fri · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 390;
+    return ["₦390", "Final knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m071", 1);
+        await g.cutscene("cut_m071_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m071", 2);
+        await g.talk("npc.final", "Final session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m071", 3);
+        await g.cutscene("cut_m071_close");
+      },
+    },
+  ],
+};
+const m072: MissionDef = {
+  id: "m072",
+  hour: 18.0,
+  calendar: "Fri · Week 6 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 500;
+    p.journal.entries.push("Y3 Complete");
+    return ["₦500", "Y3 complete"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m072", 1);
+        await g.cutscene("cut_m072_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m072", 2);
+        await g.talk("npc.final2", "Final2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m072", 3);
+        await g.cutscene("cut_m072_close");
+      },
+    },
+  ],
+};
+const m073: MissionDef = {
+  id: "m073",
+  hour: 7.0,
+  calendar: "Mon · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 100;
+    return ["₦100", "Y4 Start knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m073", 1);
+        await g.cutscene("cut_m073_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m073", 2);
+        await g.talk("npc.mum", "Y4 Start session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m073", 3);
+        await g.cutscene("cut_m073_close");
+      },
+    },
+  ],
+};
+const m074: MissionDef = {
+  id: "m074",
+  hour: 14.0,
+  calendar: "Tue · Week 1 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    return ["₦200", "Y4 Progress knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m074", 1);
+        await g.cutscene("cut_m074_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m074", 2);
+        await g.use("book3", "Get book3", () => W(g.at("lib_centre3"), "the Library3"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m074", 3);
+        await g.cutscene("cut_m074_close");
+      },
+    },
+  ],
+};
+const m075: MissionDef = {
+  id: "m075",
+  hour: 11.0,
+  calendar: "Wed · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Y4 Lab knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m075", 1);
+        await g.cutscene("cut_m075_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m075", 2);
+        await g.talk("npc.mum", "Y4 Lab session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m075", 3);
+        await g.cutscene("cut_m075_close");
+      },
+    },
+  ],
+};
+const m076: MissionDef = {
+  id: "m076",
+  hour: 11.0,
+  calendar: "Thu · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y4 Admin knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m076", 1);
+        await g.cutscene("cut_m076_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m076", 2);
+        await g.use("form3", "Fill form3", () => W(g.at("admin_table3"), "the Admin Office3"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m076", 3);
+        await g.cutscene("cut_m076_close");
+      },
+    },
+  ],
+};
+const m077: MissionDef = {
+  id: "m077",
+  hour: 11.0,
+  calendar: "Thu · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Y4 Medical knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m077", 1);
+        await g.cutscene("cut_m077_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m077", 2);
+        await g.talk("npc.medical3", "Y4 Medical session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m077", 3);
+        await g.cutscene("cut_m077_close");
+      },
+    },
+  ],
+};
+const m078: MissionDef = {
+  id: "m078",
+  hour: 16.0,
+  calendar: "Mon · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 310;
+    return ["₦310", "Y4 Eng knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m078", 1);
+        await g.cutscene("cut_m078_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m078", 2);
+        await g.talk("npc.eng3", "Y4 Eng session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m078", 3);
+        await g.cutscene("cut_m078_close");
+      },
+    },
+  ],
+};
+const m079: MissionDef = {
+  id: "m079",
+  hour: 10.0,
+  calendar: "Tue · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y4 Lab 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m079", 1);
+        await g.cutscene("cut_m079_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m079", 2);
+        await g.use("kit4", "Lab kit4", () => W(g.at("lab_table4"), "the Lab4"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m079", 3);
+        await g.cutscene("cut_m079_close");
+      },
+    },
+  ],
+};
+const m080: MissionDef = {
+  id: "m080",
+  hour: 10.0,
+  calendar: "Tue · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y4 Lab 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m080", 1);
+        await g.cutscene("cut_m080_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m080", 2);
+        await g.use("kit4", "Lab kit4", () => W(g.at("lab_table4"), "the Lab4"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m080", 3);
+        await g.cutscene("cut_m080_close");
+      },
+    },
+  ],
+};
+const m081: MissionDef = {
+  id: "m081",
+  hour: 14.0,
+  calendar: "Wed · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 310;
+    return ["₦310", "Y4 Eng 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m081", 1);
+        await g.cutscene("cut_m081_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m081", 2);
+        await g.talk("npc.eng4", "Y4 Eng2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m081", 3);
+        await g.cutscene("cut_m081_close");
+      },
+    },
+  ],
+};
+const m082: MissionDef = {
+  id: "m082",
+  hour: 10.0,
+  calendar: "Fri · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Shop knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m082", 1);
+        await g.cutscene("cut_m082_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m082", 2);
+        await g.talk("npc.shop2", "Y4 Shop session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m082", 3);
+        await g.cutscene("cut_m082_close");
+      },
+    },
+  ],
+};
+const m083: MissionDef = {
+  id: "m083",
+  hour: 14.0,
+  calendar: "Wed · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 320;
+    return ["₦320", "Y4 Shop 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m083", 1);
+        await g.cutscene("cut_m083_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m083", 2);
+        await g.talk("npc.shop3", "Y4 Shop2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m083", 3);
+        await g.cutscene("cut_m083_close");
+      },
+    },
+  ],
+};
+const m084: MissionDef = {
+  id: "m084",
+  hour: 14.0,
+  calendar: "Fri · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦320", "Y4 Market knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m084", 1);
+        await g.cutscene("cut_m084_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m084", 2);
+        await g.use("market3", "Market3 stall", () => W(g.at("market3_stall"), "the Market3"), 1, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m084", 3);
+        await g.cutscene("cut_m084_close");
+      },
+    },
+  ],
+};
+const m085: MissionDef = {
+  id: "m085",
+  hour: 11.0,
+  calendar: "Mon · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Y4 Exam knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m085", 1);
+        await g.cutscene("cut_m085_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m085", 2);
+        await g.talk("npc.exam4", "Y4 Exam session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m085", 3);
+        await g.cutscene("cut_m085_close");
+      },
+    },
+  ],
+};
+const m086: MissionDef = {
+  id: "m086",
+  hour: 15.0,
+  calendar: "Mon · Week 4 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 360;
+    return ["₦360", "Y4 Project knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m086", 1);
+        await g.cutscene("cut_m086_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m086", 2);
+        await g.talk("npc.proj4", "Y4 Proj session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m086", 3);
+        await g.cutscene("cut_m086_close");
+      },
+    },
+  ],
+};
+const m087: MissionDef = {
+  id: "m087",
+  hour: 10.0,
+  calendar: "Mon · Week 4 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Exam 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m087", 1);
+        await g.cutscene("cut_m087_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m087", 2);
+        await g.talk("npc.exam5", "Y4 Exam2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m087", 3);
+        await g.cutscene("cut_m087_close");
+      },
+    },
+  ],
+};
+const m088: MissionDef = {
+  id: "m088",
+  hour: 15.0,
+  calendar: "Mon · Week 4 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 370;
+    return ["₦370", "Y4 Project 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m088", 1);
+        await g.cutscene("cut_m088_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m088", 2);
+        await g.talk("npc.proj5", "Y4 Proj2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m088", 3);
+        await g.cutscene("cut_m088_close");
+      },
+    },
+  ],
+};
+const m089: MissionDef = {
+  id: "m089",
+  hour: 11.0,
+  calendar: "Tue · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Exam 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m089", 1);
+        await g.cutscene("cut_m089_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m089", 2);
+        await g.talk("npc.exam6", "Y4 Exam3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m089", 3);
+        await g.cutscene("cut_m089_close");
+      },
+    },
+  ],
+};
+const m090: MissionDef = {
+  id: "m090",
+  hour: 15.0,
+  calendar: "Tue · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦380", "Y4 Project 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m090", 1);
+        await g.cutscene("cut_m090_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m090", 2);
+        await g.talk("npc.proj6", "Y4 Proj3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m090", 3);
+        await g.cutscene("cut_m090_close");
+      },
+    },
+  ],
+};
+const m091: MissionDef = {
+  id: "m091",
+  hour: 11.0,
+  calendar: "Wed · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Projector 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m091", 1);
+        await g.cutscene("cut_m091_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m091", 2);
+        await g.put("npc.madison3", { pos: g.at("student_quad3"), where: "world" }, 0);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m091", 3);
+        await g.cutscene("cut_m091_close");
+      },
+    },
+  ],
+};
+const m092: MissionDef = {
+  id: "m092",
+  hour: 14.0,
+  calendar: "Wed · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦380", "Y4 Projector 3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m092", 1);
+        await g.cutscene("cut_m092_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m092", 2);
+        await g.talk("npc.proj7", "Y4 Proj3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m092", 3);
+        await g.cutscene("cut_m092_close");
+      },
+    },
+  ],
+};
+const m093: MissionDef = {
+  id: "m093",
+  hour: 11.0,
+  calendar: "Wed · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Exam 4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m093", 1);
+        await g.cutscene("cut_m093_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m093", 2);
+        await g.talk("npc.exam7", "Y4 Exam4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m093", 3);
+        await g.cutscene("cut_m093_close");
+      },
+    },
+  ],
+};
+const m094: MissionDef = {
+  id: "m094",
+  hour: 15.0,
+  calendar: "Thu · Week 5 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 390;
+    return ["₦390", "Y4 Projector 4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m094", 1);
+        await g.cutscene("cut_m094_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m094", 2);
+        await g.talk("npc.proj8", "Y4 Proj4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m094", 3);
+        await g.cutscene("cut_m094_close");
+      },
+    },
+  ],
+};
+const m095: MissionDef = {
+  id: "m095",
+  hour: 11.0,
+  calendar: "Thu · Week 5 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y4 Projector 5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m095", 1);
+        await g.cutscene("cut_m095_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m095", 2);
+        await g.talk("npc.proj9", "Y4 Proj5 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m095", 3);
+        await g.cutscene("cut_m095_close");
+      },
+    },
+  ],
+};
+const m096: MissionDef = {
+  id: "m096",
+  hour: 18.0,
+  calendar: "Fri · Week 5 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 500;
+    p.journal.entries.push("Y4 Complete");
+    return ["₦500", "Y4 complete"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m096", 1);
+        await g.cutscene("cut_m096_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m096", 2);
+        await g.talk("npc.final3", "Y4 Final session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m096", 3);
+        await g.cutscene("cut_m096_close");
+      },
+    },
+  ],
+};
+const m097: MissionDef = {
+  id: "m097",
+  hour: 7.0,
+  calendar: "Mon · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 100;
+    return ["₦100", "Y5 Start knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m097", 1);
+        await g.cutscene("cut_m097_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m097", 2);
+        await g.talk("npc.mum", "Y5 Start session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m097", 3);
+        await g.cutscene("cut_m097_close");
+      },
+    },
+  ],
+};
+const m098: MissionDef = {
+  id: "m098",
+  hour: 14.0,
+  calendar: "Tue · Week 1 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 200;
+    return ["₦200", "Y5 Progress knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m098", 1);
+        await g.cutscene("cut_m098_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m098", 2);
+        await g.use("book4", "Get book4", () => W(g.at("lib_centre4"), "the Library4"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m098", 3);
+        await g.cutscene("cut_m098_close");
+      },
+    },
+  ],
+};
+const m099: MissionDef = {
+  id: "m099",
+  hour: 11.0,
+  calendar: "Wed · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 150;
+    return ["₦150", "Y5 Lab knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m099", 1);
+        await g.cutscene("cut_m099_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m099", 2);
+        await g.talk("npc.mum", "Y5 Lab session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m099", 3);
+        await g.cutscene("cut_m099_close");
+      },
+    },
+  ],
+};
+const m100: MissionDef = {
+  id: "m100",
+  hour: 11.0,
+  calendar: "Thu · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Admin knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m100", 1);
+        await g.cutscene("cut_m100_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m100", 2);
+        await g.use("form4", "Fill form4", () => W(g.at("admin_table4"), "the Admin Office4"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m100", 3);
+        await g.cutscene("cut_m100_close");
+      },
+    },
+  ],
+};
+const m101: MissionDef = {
+  id: "m101",
+  hour: 11.0,
+  calendar: "Fri · Week 1 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 160;
+    return ["₦160", "Y5 Medical knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m101", 1);
+        await g.cutscene("cut_m101_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m101", 2);
+        await g.talk("npc.medical4", "Y5 Medical session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m101", 3);
+        await g.cutscene("cut_m101_close");
+      },
+    },
+  ],
+};
+const m102: MissionDef = {
+  id: "m102",
+  hour: 16.0,
+  calendar: "Fri · Week 1 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Y5 Sports 2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m102", 1);
+        await g.cutscene("cut_m102_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m102", 2);
+        await g.talk("npc.sports5", "Y5 Sports2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m102", 3);
+        await g.cutscene("cut_m102_close");
+      },
+    },
+  ],
+};
+const m103: MissionDef = {
+  id: "m103",
+  hour: 9.0,
+  calendar: "Mon · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y5 Med hall2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m103", 1);
+        await g.cutscene("cut_m103_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m103", 2);
+        await g.talk("npc.medhall4", "Y5 Med hall2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m103", 3);
+        await g.cutscene("cut_m103_close");
+      },
+    },
+  ],
+};
+const m104: MissionDef = {
+  id: "m104",
+  hour: 10.0,
+  calendar: "Mon · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y5 Lab4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m104", 1);
+        await g.cutscene("cut_m104_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m104", 2);
+        await g.use("kit5", "Lab kit5", () => W(g.at("lab_table5"), "the Lab5"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m104", 3);
+        await g.cutscene("cut_m104_close");
+      },
+    },
+  ],
+};
+const m105: MissionDef = {
+  id: "m105",
+  hour: 10.0,
+  calendar: "Tue · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y5 Lab5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m105", 1);
+        await g.cutscene("cut_m105_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m105", 2);
+        await g.use("kit5", "Lab kit5", () => W(g.at("lab_table5"), "the Lab5"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m105", 3);
+        await g.cutscene("cut_m105_close");
+      },
+    },
+  ],
+};
+const m106: MissionDef = {
+  id: "m106",
+  hour: 14.0,
+  calendar: "Wed · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Y5 Sports5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m106", 1);
+        await g.cutscene("cut_m106_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m106", 2);
+        await g.talk("npc.sports5", "Y5 Sports5 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m106", 3);
+        await g.cutscene("cut_m106_close");
+      },
+    },
+  ],
+};
+const m107: MissionDef = {
+  id: "m107",
+  hour: 9.0,
+  calendar: "Wed · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 140;
+    return ["₦140", "Y5 Med hall3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m107", 1);
+        await g.cutscene("cut_m107_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m107", 2);
+        await g.talk("npc.medhall5", "Y5 Med hall3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m107", 3);
+        await g.cutscene("cut_m107_close");
+      },
+    },
+  ],
+};
+const m108: MissionDef = {
+  id: "m108",
+  hour: 10.0,
+  calendar: "Thu · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y5 Lab6 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m108", 1);
+        await g.cutscene("cut_m108_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m108", 2);
+        await g.use("kit6", "Lab kit6", () => W(g.at("lab_table6"), "the Lab6"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m108", 3);
+        await g.cutscene("cut_m108_close");
+      },
+    },
+  ],
+};
+const m109: MissionDef = {
+  id: "m109",
+  hour: 10.0,
+  calendar: "Thu · Week 2 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 190;
+    return ["₦190", "Y5 Lab6 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m109", 1);
+        await g.cutscene("cut_m109_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m109", 2);
+        await g.use("kit6", "Lab kit6", () => W(g.at("lab_table6"), "the Lab6"), 2, 3);
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m109", 3);
+        await g.cutscene("cut_m109_close");
+      },
+    },
+  ],
+};
+const m110: MissionDef = {
+  id: "m110",
+  hour: 14.0,
+  calendar: "Fri · Week 2 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 350;
+    return ["₦350", "Y5 Sports6 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m110", 1);
+        await g.cutscene("cut_m110_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m110", 2);
+        await g.talk("npc.sports6", "Y5 Sports6 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m110", 3);
+        await g.cutscene("cut_m110_close");
+      },
+    },
+  ],
+};
+const m111: MissionDef = {
+  id: "m111",
+  hour: 11.0,
+  calendar: "Mon · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Eng2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m111", 1);
+        await g.cutscene("cut_m111_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m111", 2);
+        await g.talk("npc.eng4", "Y5 Eng2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m111", 3);
+        await g.cutscene("cut_m111_close");
+      },
+    },
+  ],
+};
+const m112: MissionDef = {
+  id: "m112",
+  hour: 14.0,
+  calendar: "Mon · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 360;
+    return ["₦360", "Y5 Project2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m112", 1);
+        await g.cutscene("cut_m112_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m112", 2);
+        await g.talk("npc.proj6", "Y5 Proj2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m112", 3);
+        await g.cutscene("cut_m112_close");
+      },
+    },
+  ],
+};
+const m113: MissionDef = {
+  id: "m113",
+  hour: 10.0,
+  calendar: "Tue · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Exam2 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m113", 1);
+        await g.cutscene("cut_m113_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m113", 2);
+        await g.talk("npc.exam4", "Y5 Exam2 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m113", 3);
+        await g.cutscene("cut_m113_close");
+      },
+    },
+  ],
+};
+const m114: MissionDef = {
+  id: "m114",
+  hour: 14.0,
+  calendar: "Mon · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 370;
+    return ["₦370", "Y5 Project3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m114", 1);
+        await g.cutscene("cut_m114_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m114", 2);
+        await g.talk("npc.proj7", "Y5 Proj3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m114", 3);
+        await g.cutscene("cut_m114_close");
+      },
+    },
+  ],
+};
+const m115: MissionDef = {
+  id: "m115",
+  hour: 10.0,
+  calendar: "Tue · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Exam3 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m115", 1);
+        await g.cutscene("cut_m115_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m115", 2);
+        await g.talk("npc.exam5", "Y5 Exam3 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m115", 3);
+        await g.cutscene("cut_m115_close");
+      },
+    },
+  ],
+};
+const m116: MissionDef = {
+  id: "m116",
+  hour: 15.0,
+  calendar: "Mon · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦370", "Y5 Project4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m116", 1);
+        await g.cutscene("cut_m116_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m116", 2);
+        await g.talk("npc.proj8", "Y5 Proj4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m116", 3);
+        await g.cutscene("cut_m116_close");
+      },
+    },
+  ],
+};
+const m117: MissionDef = {
+  id: "m117",
+  hour: 10.0,
+  calendar: "Tue · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Exam4 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m117", 1);
+        await g.cutscene("cut_m117_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m117", 2);
+        await g.talk("npc.exam6", "Y5 Exam4 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m117", 3);
+        await g.cutscene("cut_m117_close");
+      },
+    },
+  ],
+};
+const m118: MissionDef = {
+  id: "m118",
+  hour: 15.0,
+  calendar: "Mon · Week 3 · Afternoon",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 380;
+    return ["₦370", "Y5 Project5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m118", 1);
+        await g.cutscene("cut_m118_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m118", 2);
+        await g.talk("npc.proj9", "Y5 Proj5 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m118", 3);
+        await g.cutscene("cut_m118_close");
+      },
+    },
+  ],
+};
+const m119: MissionDef = {
+  id: "m119",
+  hour: 10.0,
+  calendar: "Tue · Week 3 · Morning",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 130;
+    return ["₦130", "Y5 Exam5 knowledge"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m119", 1);
+        await g.cutscene("cut_m119_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m119", 2);
+        await g.talk("npc.exam7", "Y5 Exam5 session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m119", 3);
+        await g.cutscene("cut_m119_close");
+      },
+    },
+  ],
+};
+const m120: MissionDef = {
+  id: "m120",
+  hour: 18.0,
+  calendar: "Fri · Week 3 · Evening",
+  start: () => W(frontOf(B.spot, 3.5), "the Student Union"),
+  reward: (p) => {
+    p.money += 500;
+    p.journal.entries.push("Y5 Complete");
+    return ["₦500", "Y5 complete"];
+  },
+  steps: [
+    {
+      n: 1,
+      run: async (g) => {
+        obj(g, "m120", 1);
+        await g.cutscene("cut_m120_open");
+      },
+    },
+    {
+      n: 2,
+      run: async (g) => {
+        obj(g, "m120", 2);
+        await g.talk("npc.final4", "Y5 Final session");
+      },
+    },
+    {
+      n: 3,
+      run: async (g) => {
+        obj(g, "m120", 3);
+        await g.cutscene("cut_m120_close");
+      },
+    },
+  ],
+};
 export const MISSION_DEFS: MissionDef[] = [m001, m002, m003, m004, m005, m006, m007, m008, m009, m010];
 export const MISSION_ORDER = MISSION_DEFS.map((m) => m.id);
 
