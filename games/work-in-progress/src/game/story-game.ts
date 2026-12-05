@@ -665,6 +665,21 @@ export class StoryGame implements StageWorld {
     }
     this.sfxs.duck(true);
     setTimeout(() => this.sfxs.duck(false), 2600);
+    // Set facial expression by mood
+    const person = this.npc(line.castId);
+    if (person) {
+      person.isSpeaking = true;
+      const mood: Record<string, number> = {
+        neutral: 0,
+        happy: 0.6,
+        angry: 0,
+        sad: 0.4,
+        tired: 0.5,
+        excited: 0.7,
+      };
+      const weight = mood[line.mood] ?? 0;
+      person.setExpression({ smile: weight, talk: weight * 0.5, tired: 0, laugh: 0, sad: weight * 0.3 });
+    }
     this.voice.say({ id: line.id, castId: line.castId, text: line.text, mood: line.mood });
   }
 
@@ -950,11 +965,34 @@ export class StoryGame implements StageWorld {
   bark(castId: string, id: string, text: string, mood = "neutral", secs?: number): void {
     const t = fill(text, this.ctx);
     this.d.subtitle(this.speakerName("", castId), t);
+    // Set facial expression by mood
+    const person = this.npc(castId);
+    if (person) {
+      person.isSpeaking = true;
+      // Map mood to expression weights
+      const moodExpr: Record<string, number> = {
+        neutral: 0,
+        happy: 0.6,
+        angry: 0,
+        sad: 0.4,
+        tired: 0.5,
+        excited: 0.7,
+      };
+      const weight = moodExpr[mood] ?? 0;
+      person.setExpression({ smile: weight, talk: weight * 0.5, tired: 0, laugh: 0, sad: weight * 0.3 });
+    }
     this.say({ id, castId, role: "", text: t, mood });
     const n = secs ?? Math.max(2.4, Math.min(6, 1 + t.split(/\s+/).length * 0.36));
     const tok = ++this.barkTok;
     setTimeout(() => {
-      if (tok === this.barkTok && this.mode !== "cut") this.d.subtitle(null, "");
+      if (tok === this.barkTok && this.mode !== "cut") {
+        this.d.subtitle(null, "");
+        // Reset expression after dialogue ends
+        if (person) {
+          person.isSpeaking = false;
+          person.setExpression({ smile: 0, talk: 0, tired: 0, laugh: 0, sad: 0 });
+        }
+      }
     }, n * 1000);
   }
   private barkTok = 0;

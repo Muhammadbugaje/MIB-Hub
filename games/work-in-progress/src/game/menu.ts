@@ -351,9 +351,17 @@ export class Menu {
         e.preventDefault();
         this.unlock();
         this.showScreen("main");
+      }
+    });
+    this.root.addEventListener("touchstart", (e) => {
+      const touch = e.touches ? e.touches[0] : (e as any);
+      if (this.current === "title") {
+        e.preventDefault();
+        this.unlock();
+        this.showScreen("main");
       } else if (this.current === "creator" && (e.target as HTMLElement).tagName === "DIV" && (e.target as HTMLElement).classList.contains("mn-screen")) {
         this.dragging = true;
-        this.lastX = e.clientX;
+        this.lastX = touch.clientX;
       }
     });
     window.addEventListener("pointerup", () => (this.dragging = false));
@@ -461,6 +469,11 @@ export class Menu {
         this.blip("ok");
         f();
       };
+      b.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        this.blip("ok");
+        f();
+      }, {passive: false});
       b.onmouseenter = () => {
         this.blip("move");
         const i = this.focusList.indexOf(b);
