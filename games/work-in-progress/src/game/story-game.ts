@@ -55,6 +55,7 @@ import { placeOf } from "./nav-routes.ts";
 import { Combat, KO_FINE, WAKE_POSITIONS } from "./combat.ts";
 import { CheatManager } from "./cheats.ts";
 import { VehicleHijack, type HijackKind } from "./vehicle-hijack.ts";
+import { Wanted } from "./wanted.ts";
 
 export class Abort extends Error {
   constructor() {
@@ -191,6 +192,8 @@ export class StoryGame implements StageWorld {
   private shakeT = 0;
   /** Combat state (null when not in a fight). */
   combat: Combat | null = null;
+  /** Wanted system: crimes raise heat, police pursue (main.ts reads it for the HUD). */
+  readonly wanted = new Wanted();
   /** Cheat: the player takes no damage. */
   godMode = false;
   /** The door we're mid-transition through (null when not transitioning). */
@@ -268,6 +271,7 @@ export class StoryGame implements StageWorld {
       doorPass: (link, phase) => this.d.doors?.open(phase === "out" ? link.doorA.id : link.doorB.id, 1.0),
     });
     this.combat = new Combat(this);
+    this.wanted.setGame(this);
     this.hijack = new VehicleHijack(this, this.d.carEntity);
   }
 
@@ -1778,6 +1782,11 @@ export class StoryGame implements StageWorld {
       ob.push({ x: q.x, z: q.z, r: 0.35 });
     }
     this.navs.step(dt);
+    // Wanted: heat decays and police hunt only while you are loose in the world.
+    if (this.mode === "play") {
+      this.wanted.decay(dt);
+      this.wanted.updateCops(dt, this.player.x, this.player.z);
+    }
     this.stepGuide(dt);
     // You and the story's walkers never stand inside each other.
     if ((this.mode === "play" || this.mode === "combat") && this.player.person.visible) {

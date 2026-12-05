@@ -63,23 +63,35 @@ function analyseCar(mesh: pc.Mesh, slotNames: string[]): { turn: number; offset:
 
 export async function loadCars(app: pc.AppBase, base: string): Promise<CarModel[]> {
   const index = (await (await fetch(`${base}cars/index.json`)).json()) as Record<string, { file: string; slots: { name: string }[] }>;
-  return Promise.all(
+  // A single unloadable car must never take the whole game down: skip it and keep going.
+  const loaded = await Promise.all(
     Object.entries(index).map(
       ([key, info]) =>
-        new Promise<CarModel>((resolve, reject) => {
+        new Promise<CarModel | null>((resolve) => {
           app.assets.loadFromUrl(`${base}cars/${info.file}`, "container", (err, asset) => {
-            if (err || !asset) return reject(new Error(String(err)));
-            const container = asset.resource as pc.ContainerResource;
-            const probe = container.instantiateRenderEntity();
-            const mi = (probe.findComponents("render") as pc.RenderComponent[])[0]!.meshInstances[0]!;
-            const slots = info.slots.map((s) => s.name);
-            const a = analyseCar(mi.mesh!, slots);
-            probe.destroy();
-            resolve({ key, container, slots, ...a });
+            if (err || !asset || !asset.resource) {
+              console.warn(`Skipping car "${key}" (${info.file}): ${String(err)}`);
+              return resolve(null);
+            }
+            try {
+              const container = asset.resource as pc.ContainerResource;
+              const probe = container.instantiateRenderEntity();
+              const mi = (probe.findComponents("render") as pc.RenderComponent[])[0]!.meshInstances[0]!;
+              const slots = info.slots.map((s) => s.name);
+              const a = analyseCar(mi.mesh!, slots);
+              probe.destroy();
+              resolve({ key, container, slots, ...a });
+            } catch (e) {
+              console.warn(`Skipping car "${key}" (${info.file}): ${e}`);
+              resolve(null);
+            }
           });
         }),
     ),
   );
+  const cars = loaded.filter((c): c is CarModel => c !== null);
+  if (!cars.length) throw new Error("No cars could be loaded");
+  return cars;
 }
 
 function carMaterial(device: pc.GraphicsDevice, model: CarModel, body: string, cache: Map<string, pc.StandardMaterial>): pc.StandardMaterial {
