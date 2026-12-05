@@ -346,23 +346,8 @@ export class Menu {
     this.buildMain();
     this.keyHandler = (e) => this.onKey(e);
     window.addEventListener("keydown", this.keyHandler);
-    this.root.addEventListener("pointerdown", (e) => {
-      if (this.current === "title") {
-        this.unlock();
-        this.showScreen("main");
-      }
-    });
-    this.root.addEventListener("touchstart", (e) => {
-      if (this.current === "title") {
-        this.showScreen("main");
-      }
-    });
-    this.root.addEventListener("click", (e) => {
-      if (this.current === "title") {
-        this.unlock();
-        this.showScreen("main");
-      }
-    });
+    /* Native button clicks handle navigation - no root-level listeners */
+    /* On MacBook: mouse clicks work naturally. On phones: browser touch→click flow works. */
     window.addEventListener("pointerup", () => (this.dragging = false));
     window.addEventListener("pointermove", (e) => {
       if (!this.dragging) return;
@@ -468,25 +453,24 @@ export class Menu {
         this.blip("ok");
         f();
       };
-      b.addEventListener("touchstart", (e) => {
-        this.blip("ok");
-        f();
-      });
-      /* Click fallback - guaranteed to work on all devices including Safari MacBook */
-      b.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        this.blip("ok");
-        f();
-      });
-      b.addEventListener("mousedown", (e) => {
-        this.blip("ok");
-        f();
-      });
       b.onclick = () => {
         this.blip("ok");
         f();
       };
+      /* Minimal touch highlight - passive: true lets click flow naturally after touchend */
+      b.addEventListener("touchstart", (e) => {
+        this.blip("ok");
+        f();
+      }, {passive: true});
+      b.onclick = () => {
+        this.blip("ok");
+        f();
+      };
+      /* Minimal touch highlight - passive: true lets click flow naturally after touchend */
+      b.addEventListener("touchstart", (e) => {
+        this.blip("ok");
+        f();
+      }, {passive: true});
       b.onmouseenter = () => {
         this.blip("move");
         const i = this.focusList.indexOf(b);
