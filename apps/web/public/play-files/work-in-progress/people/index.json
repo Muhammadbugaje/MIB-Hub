@@ -1,44 +1,20 @@
 {
   "character-female-a": {
-    "file": "character-female-a.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (female)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-female-a.glb"
   },
   "character-female-b": {
-    "file": "character-female-b.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (female)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-female-b.glb"
   },
   "character-female-c": {
-    "file": "character-female-c.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (female)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-female-c.glb"
   },
   "character-male-a": {
-    "file": "character-male-a.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (male)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-male-a.glb"
   },
   "character-male-b": {
-    "file": "character-male-b.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (male)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-male-b.glb"
   },
   "character-male-c": {
-    "file": "character-male-c.glb",
-    "source": "Kenney mini-characters (CC0)",
-    "description": "Crowd extra (male)",
-    "height": 1.7,
-    "rig": "mib_rig"
+    "file": "character-male-c.glb"
   }
 }

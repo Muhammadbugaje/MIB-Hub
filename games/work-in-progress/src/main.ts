@@ -27,7 +27,7 @@ import story from "virtual:wip-story";
 import { makeMaterials, SH } from "./gfx/materials.ts";
 import { clockFace, makeSignAtlas, makeTextures, softDot } from "./gfx/textures.ts";
 import { CollisionWorld, pushOut } from "./sim/collide.ts";
-import { clearLines } from "./sim/crowd.ts";
+import { clearLines, stageWalker } from "./sim/crowd.ts";
 import { NavGrid } from "./sim/nav.ts";
 import { navWorld } from "./world/nav-world.ts";
 import { doorColliders, doorSpecs } from "./world/door-plan.ts";
@@ -55,6 +55,7 @@ import { buildInteriors, INTERIOR_SIGNS } from "./world/interiors.ts";
 import { GENERATORS, PITCH, PLACES, SHOP_NAMES, SUYA, VIEWPOINTS, buildings, walkLines } from "./world/layout.ts";
 import { buildNature } from "./world/nature.ts";
 import { ANIM, ANIM_STATS, type Look, Person, loadPeople, tickPeople } from "./world/people.ts";
+import { KenneyActor, loadKenney } from "./world/kenney.ts";
 import { buildProps, type LightSpot } from "./world/props.ts";
 import { buildGround, buildRoads } from "./world/roads.ts";
 import { Birds, FallingLeaves, Sky, Smoke } from "./world/sky.ts";
@@ -174,7 +175,7 @@ async function boot(): Promise<void> {
 
   await tick();
   hud.progress(0.55, "Waking everybody up…");
-  const [people, cars] = await Promise.all([loadPeople(app, BASE, (f) => hud.progress(0.55 + f * 0.3, "Waking everybody up…")), loadCars(app, BASE)]);
+  const [people, cars, kenney] = await Promise.all([loadPeople(app, BASE, (f) => hud.progress(0.55 + f * 0.3, "Waking everybody up…")), loadCars(app, BASE), loadKenney(app, BASE)]);
   hud.progress(0.88, "Starting the traffic…");
   const rng = makeRng(2026);
   const traffic = new Traffic(app, mats, cars, people, rng, { car: Q.cars, okada: Q.okadas, keke: Q.kekes }, Q.carVis);
@@ -193,7 +194,7 @@ async function boot(): Promise<void> {
     if (Math.abs(x - PITCH.x) < PITCH.hx && Math.abs(z - PITCH.z) < PITCH.hz) return false;
     return navGrid.isBaked(x, z) && navGrid.kindAt(x, z) === "lawn";
   }, surfaceAt);
-  const crowd = new Crowd(app, crowdRoot, people, rng, Q.npcs, false, clearLines(walkLines, navGrid), navGrid, Q.npcVis);
+  const crowd = new Crowd(app, crowdRoot, people, rng, Q.npcs, false, clearLines(walkLines, navGrid), navGrid, Q.npcVis, kenney);
   // The camera never passes through people or vehicles (upright cylinders around them).
   FollowCamera.moving = () => {
     const out: { x: number; z: number; r: number; h: number }[] = [];
@@ -259,6 +260,7 @@ async function boot(): Promise<void> {
   let barkTimer = 8;
   let playing = false;
   let paused = false;
+  let touchKey = "";
 
   const specialsFromUrl = () => {
     const s = (params.get("specials") ?? "").split(",");
@@ -325,10 +327,10 @@ async function boot(): Promise<void> {
     // Indoors the sky's light comes through windows: less of it; a blackout leaves almost none.
     const k = blackout ? 0.11 : inside ? 0.55 : 1;
     // Night never drops to zero: cities glow, moonlight, distant lights keep things visible.
-    const amb = Math.max(0.15, (0.78 - night * 0.2)) * k;
+    const amb = Math.max(0.25, (0.78 - night * 0.15)) * k;
     const skyAmb: RGB = [s.skyTop[0] * 0.75 * amb + s.skyHorizon[0] * 0.25 * amb, s.skyTop[1] * 0.75 * amb + s.skyHorizon[1] * 0.25 * amb, s.skyTop[2] * 0.75 * amb + s.skyHorizon[2] * 0.25 * amb];
     const ground: RGB = [s.groundBounce[0] * 0.9 * k, s.groundBounce[1] * 0.9 * k, s.groundBounce[2] * 0.9 * k];
-    const nightLift: RGB = [0.025 * night * k, 0.035 * night * k, 0.07 * night * k];
+    const nightLift: RGB = [0.15 * night * k, 0.2 * night * k, 0.3 * night * k];
     hemisphereSH([skyAmb[0] + nightLift[0], skyAmb[1] + nightLift[1], skyAmb[2] + nightLift[2]], ground, [s.sunColor[0] * 0.12 * (1 - night) * k, s.sunColor[1] * 0.1 * (1 - night) * k, s.sunColor[2] * 0.08 * (1 - night) * k], s.sunDir, SH);
     if (inside) lc.intensity *= blackout ? 0 : 1;
     app.scene.fog.color = new pc.Color(s.skyHorizon[0], s.skyHorizon[1], s.skyHorizon[2]);
@@ -464,6 +466,12 @@ async function boot(): Promise<void> {
 
   app.on("update", (rawDt: number) => {
     const dt = Math.min(rawDt, 0.1);
+    // Options → touch: re-apply the control layout whenever a slider changes.
+    const tk = `${settings.touchSize},${settings.touchOpacity},${settings.touchStickX},${settings.touchStickY},${settings.touchRunX},${settings.touchRunY}`;
+    if (tk !== touchKey) {
+      touchKey = tk;
+      input.applyTouchLayout(settings);
+    }
     const inp = input.read();
     if (paused) {
       // Freeze movement and actions, but keep rendering the last frame.
@@ -535,7 +543,7 @@ async function boot(): Promise<void> {
       app.render();
     }
     (window as unknown as { __wipShot: string }).__wipShot = canvas.toDataURL("image/jpeg", 0.92);
-    (window as unknown as { __wipStats: unknown }).__wipStats = { ...stats, draws: app.stats.drawCalls.total, mode: g.mode, place: g.place, ...extra };
+    (window as unknown as { __wipStats: unknown }).__wipStats = { ...stats, draws: app.stats.drawCalls.total, mode: g.mode, place: g.place, kenney: crowd.npcs.reduce((n, m) => n + (m.p instanceof KenneyActor ? 1 : 0), 0), ...extra };
     document.title = "SHOT_READY";
   };
   // Mission scripts are async: let their promises settle between frames (a plain loop would starve them).
@@ -547,6 +555,30 @@ async function boot(): Promise<void> {
     }
   };
 
+  // Kenney extras check: ?kenney=1 lines the six crowd extras (world/kenney.ts) on the quad lawn;
+  // &speed=0|1.9|4 picks idle/walk/sprint, &gap/cx/cz/cy/ly frame the shot like ?pose does.
+  if (params.has("kenney")) {
+    hud.hideLoading();
+    const gap = num("gap", 1.5);
+    const acts = kenney.map((km, i) => {
+      const a = new KenneyActor(app, km, app.root, { shadows: true });
+      a.place(-16 + (i - (kenney.length - 1) / 2) * gap, surfaceAt(-16, -172), -172, num("yaw", 0.35));
+      return a;
+    });
+    g.hours = num("time", 11);
+    const speed = num("speed", 0);
+    app.on("update", (dt: number) => {
+      for (const a of acts) a.gait(speed);
+      cam.setPosition(-16 + num("cx", 0), num("cy", 1.5), -172 + num("cz", 6));
+      cam.lookAt(-16, num("ly", 0.95), -172);
+      void dt;
+    });
+    if (SHOT) {
+      await advance(num("t", 2));
+      return finishShot({ kenney: kenney.map((k) => k.key), speed, dbg: acts.map((a) => a.debug()) });
+    }
+    return;
+  }
   // Pose check (tools/shot.py): ?shot=1&pose=man,casual,womandress&anim=sit&yaw=0.6 lines people up on the quad lawn
   // (&clip=walk_fwd plays a clip id, &speed=5.8 runs the blend space in place, &t= seconds to advance).
   // ?cast=npc.jiya,special.taty dresses each placeholder as the real cast member (look, height, extras).
@@ -698,8 +730,30 @@ async function boot(): Promise<void> {
           input.hold(" ");
           await advance(num("jump", 0.3));
         }
+        // &extras=n: stage the n nearest Kenney extras on the pavement ahead of the
+        // player (proof they walk the streets with everybody else).
+        let staged = 0;
+        const stagedActs: KenneyActor[] = [];
+        if (params.has("extras")) {
+          const want = num("extras", 3);
+          const yaw = num("pyaw", Math.PI);
+          const fx = g.player.x, fz = g.player.z;
+          const list = crowd.npcs
+            .filter((m) => m.p instanceof KenneyActor)
+            .sort((a, b) => Math.hypot(a.w.x - fx, a.w.z - fz) - Math.hypot(b.w.x - fx, b.w.z - fz))
+            .slice(0, want);
+          for (let i = 0; i < list.length; i++) {
+            const ang = yaw + (i - (list.length - 1) / 2) * 0.6;
+            const d = 4.2 + (i % 2) * 1.2;
+            const p = list[i]!.p;
+            if (p instanceof KenneyActor && stageWalker(crowd.graph, list[i]!.w, fx + Math.sin(ang) * d, fz + Math.cos(ang) * d)) {
+              staged++;
+              stagedActs.push(p);
+            }
+          }
+        }
         await advance(num("frames", 90) / 30);
-        return finishShot();
+        return finishShot({ extras: staged, dbg: stagedActs.map((a) => a.debug()) });
       }
     }
     return;

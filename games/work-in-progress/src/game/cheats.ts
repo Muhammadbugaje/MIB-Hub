@@ -124,7 +124,61 @@ export class CheatManager {
           sg.hours = 21.0;
           return "Cheat Activated: Time set to 9:00 PM!";
         }
-        case "wanted_max": {
+        
+  case "super_flight": {
+    sg.player.flying = !sg.player.flying;
+    sg.boosts.turbo = sg.player.flying ? 99999 : 0;
+    return "Cheat Activated: Flight " + (sg.player.flying ? "ON" : "OFF") + "!";
+  }
+  case "super_strength": {
+    if (sg.combat) {
+      const p = sg.combat.fighters.get("player");
+      if (p) { p.health = 1; p.body.heavy = 0.5; p.body.fit = 0.5; }
+    }
+    sg.boosts.melee = 5;
+    return "Cheat Activated: Super Strong!";
+  }
+  case "indestructible": {
+    this.godMode = !this.godMode;
+    sg.godMode = this.godMode;
+    if (this.godMode) {
+      return "Cheat Activated: Indestructible ON!";
+    }
+    return "Cheat Activated: Indestructible OFF!";
+  }
+  case "spawn_car": {
+    // Simple car spawn - find a free spot and create a car entity
+    const x = sg.player.x + 5, z = sg.player.z;
+    const colour = "#e9e9e6";
+    const e = sg.app.carEntity("sedan", colour);
+    e.setPosition(x, surfaceHeight(x, z), z);
+    e.setEulerAngles(0, 0, 0);
+    sg.app.root.addChild(e);
+    sg.npcs.set("spawned_car", { visible: true, root: e, x, z });
+    return "Cheat Activated: Car spawned!";
+  }
+  case "spawn_person": {
+    // Spawn a pedestrian nearby
+    const look = { skin: "LightBlue", hair: "Black", outfit: ["Shirt", "Trousers", "Shoes"] };
+    const cm = sg.people.models.find(m => m.key === "casual");
+    if (cm) {
+      const p = new sg.Person(sg.app, cm, look, sg.app.root.entity, { shadows: true });
+      p.root.setPosition(sg.player.x + 3, surfaceHeight(sg.player.x + 3, sg.player.z), sg.player.z);
+      sg.npcs.set("spawned_person", { visible: true, root: p.root, x: sg.player.x + 3, z: sg.player.z });
+      return "Cheat Activated: Person spawned!";
+    }
+    return "No models available to spawn person!";
+  }
+  case "spawn_bike": {
+    // Spawn a bicycle nearby
+    const x = sg.player.x + 5, z = sg.player.z;
+    const e = sg.app.bikeEntity("cycle", "#f2b33d");
+    e.setPosition(x, surfaceHeight(x, z), z);
+    e.setEulerAngles(0, 0, 0);
+    sg.app.root.addChild(e);
+    return "Cheat Activated: Bike spawned!";
+  }
+  case "wanted_max": {
           sg.wanted.setLevel(5);
           return "Cheat Activated: 5-STAR WANTED!";
         }

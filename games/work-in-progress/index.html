@@ -44,6 +44,8 @@
       .wip-sub b { display: block; font-size: 0.72em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
       .wip-fade { position: absolute; inset: 0; background: #000; opacity: 0; }
       .wip-skip { position: absolute; right: 18px; bottom: calc(11vh + 14px); border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: var(--ink); padding: 8px 14px; border-radius: 99px; font: inherit; font-weight: 700; cursor: pointer; }
+      /* On touch devices the bottom-right belongs to the button cluster — keep Skip under the top bar instead. */
+      body.wip-touch .wip-skip { top: 84px; right: 14px; bottom: auto; }
       .wip-toast { position: absolute; left: 50%; top: 64px; transform: translate(-50%, -6px); padding: 6px 14px; border-radius: 99px; background: var(--glass); font-weight: 700; opacity: 0; transition: opacity 0.25s, transform 0.25s; }
       /* Wanted stars */
       .wip-wanted { font-variant-numeric: tabular-nums; }
@@ -61,12 +63,14 @@
       .wip-check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
       .wip-play { margin-top: 16px; width: 100%; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(100deg, var(--accent), var(--accent-2)); color: #1b1408; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; }
       .wip-small { margin: 10px 0 0; font-size: 12px; color: var(--ink-2); text-align: center; }
-      .wip-stick { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.3); opacity: 1; transition: opacity 0.15s; left: 30px; bottom: 30px; pointer-events: auto; touch-action: none; }
+      .wip-stick { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.10); border: 1.5px solid rgba(255, 255, 255, 0.30); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -8px 18px rgba(0,0,0,0.18), 0 6px 18px rgba(0,0,0,0.28); opacity: 1; transition: opacity 0.15s; left: 30px; bottom: 30px; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; }
       /* Touch controls only appear on touch devices (body.wip-touch) and never on the menu. */
-      .wip-stick, .wip-run, .wip-punch, .wip-kick, .wip-block, .wip-phone-btn { display: none; }
+      .wip-stick, .wip-run, .wip-punch, .wip-kick, .wip-block { display: none; }
       body.wip-touch .wip-stick, body.wip-touch .wip-run, body.wip-touch .wip-punch,
-      body.wip-touch .wip-kick, body.wip-touch .wip-block, body.wip-touch .wip-phone-btn { display: block; }
+      body.wip-touch .wip-kick, body.wip-touch .wip-block { display: block; }
+      body.wip-touch .wip-touch-cluster { display: flex; }
       /* Hide every in-game control while the title / menu is up. */
+      body.wip-menu-showing .wip-touch-cluster,
       body.wip-menu-showing .wip-stick,
       body.wip-menu-showing .wip-run,
       body.wip-menu-showing .wip-punch,
@@ -83,22 +87,30 @@
       body.wip-menu-showing .wip-brand,
       body.wip-menu-showing .wip-player-health,
       body.wip-menu-showing .wip-enemy-health { display: none !important; }
+      /* --- Touch controls: translucent glass, no backdrop-filter (it costs FPS). --- */
+      .wip-off { opacity: 0 !important; }
       .wip-stick.on { opacity: 1; }
-      .wip-stick.active { box-shadow: 0 0 12px rgba(255, 107, 107, 0.5); }
-      .wip-run.on { background: var(--accent); color: #1b1408; }
-      .wip-run.active { background: var(--accent-2); color: #1b1408; box-shadow: 0 0 8px rgba(255, 107, 107, 0.4); }
-      .wip-knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
-      .wip-run { position: absolute; right: 16px; bottom: 90px; width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.35); color: #fff; font-weight: 900; touch-action: none; }
-      .wip-punch { position: absolute; right: 106px; bottom: 90px; width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(255, 107, 107, 0.5); background: rgba(255, 107, 107, 0.1); color: #ff6b6b; font-weight: 900; transition: background 0.15s; touch-action: none; }
-      .wip-punch.on { background: rgba(255, 107, 107, 0.3); }
-      .wip-kick { position: absolute; right: 196px; bottom: 90px; width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(46, 204, 113, 0.5); background: rgba(46, 204, 113, 0.1); color: #2ecc71; font-weight: 900; transition: background 0.15s; touch-action: none; }
-      .wip-kick.on { background: rgba(46, 204, 113, 0.3); }
-      .wip-block { position: absolute; right: 286px; bottom: 90px; width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(94, 124, 214, 0.5); background: rgba(94, 124, 214, 0.1); color: #5e7cd6; font-weight: 900; transition: background 0.15s; }
-      .wip-block.on { background: rgba(94, 124, 214, 0.3); }
-      .wip-phone-btn { position: absolute; right: 376px; bottom: 90px; width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(139, 92, 246, 0.5); background: rgba(139, 92, 246, 0.15); color: #a78bfa; font-weight: 900; font-size: 26px; touch-action: none; line-height: 70px; }
-      .wip-phone-btn:hover { border-color: rgba(139, 92, 246, 0.8); background: rgba(139, 92, 246, 0.35); }
-      .wip-run.on { background: var(--accent); color: #1b1408; }
-      .wip-action-hint { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(18, 22, 28, 0.65); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); color: var(--ink-2); font-weight: 700; font-size: 13px; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+      .wip-stick.active { box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 0 14px rgba(255, 107, 107, 0.55); border-color: rgba(255, 107, 107, 0.55); }
+      .wip-knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.85), rgba(255,255,255,0.42)); box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+      .wip-touch-cluster { display: none; position: absolute; right: 14px; bottom: 30px; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+      .wip-cluster-row { display: flex; gap: 9px; align-items: center; }
+      .wip-touch-cluster button { --wip-ts: 1; pointer-events: auto; width: calc(56px * var(--wip-ts)); height: calc(56px * var(--wip-ts)); border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.30); background: rgba(12, 16, 24, 0.40); color: rgba(255, 255, 255, 0.92); font-family: system-ui, sans-serif; font-weight: 800; font-size: calc(15px * var(--wip-ts)); line-height: 1; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -6px 14px rgba(0,0,0,0.22), 0 5px 14px rgba(0,0,0,0.30); touch-action: none; cursor: pointer; transition: transform 0.09s ease, background 0.15s, border-color 0.15s; -webkit-tap-highlight-color: transparent; }
+      .wip-touch-cluster button:active { transform: scale(0.93); }
+      .wip-touch-cluster button.hit { animation: wip-hit 0.22s ease-out; }
+      @keyframes wip-hit { 0% { transform: scale(1); } 35% { transform: scale(0.86); } 100% { transform: scale(1); } }
+      .wip-run { width: calc(68px * var(--wip-ts)); height: calc(68px * var(--wip-ts)); font-size: calc(13px * var(--wip-ts)); letter-spacing: 0.06em; border-color: rgba(255, 255, 255, 0.35); }
+      .wip-run.on { background: rgba(242, 179, 61, 0.55); border-color: rgba(242, 179, 61, 0.9); color: #fff6e0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 16px rgba(242,179,61,0.45), 0 5px 14px rgba(0,0,0,0.30); }
+      .wip-run.active { background: rgba(242, 179, 61, 0.7); }
+      .wip-punch { border-color: rgba(255, 107, 107, 0.55); color: #ff9a9a; }
+      .wip-punch.on { background: rgba(255, 107, 107, 0.28); border-color: rgba(255, 107, 107, 0.8); }
+      .wip-kick { border-color: rgba(46, 204, 113, 0.55); color: #7ce8ab; }
+      .wip-kick.on { background: rgba(46, 204, 113, 0.25); border-color: rgba(46, 204, 113, 0.8); }
+      .wip-block { border-color: rgba(94, 124, 214, 0.55); color: #a3b5f0; }
+      .wip-block.on { background: rgba(94, 124, 214, 0.30); border-color: rgba(94, 124, 214, 0.8); }
+      .wip-phone-btn { display: none; position: fixed; top: 20px; right: 120px; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(139, 92, 246, 0.55); background: rgba(139, 92, 246, 0.20); color: #c4b5fd; font: 700 17px/1 system-ui, sans-serif; align-items: center; justify-content: center; z-index: 9999; touch-action: none; cursor: pointer; transition: background 0.15s, transform 0.1s; box-shadow: 0 4px 12px rgba(0,0,0,0.30); -webkit-tap-highlight-color: transparent; }
+      body.wip-touch .wip-phone-btn { display: flex; }
+      .wip-phone-btn:active { transform: scale(0.92); background: rgba(139, 92, 246, 0.45); }
+      .wip-action-hint { position: absolute; left: 50%; top: 110px; transform: translateX(-50%); padding: 7px 14px; border-radius: 99px; background: rgba(18, 22, 28, 0.72); border: 1px solid rgba(255, 255, 255, 0.25); color: var(--ink-2); font-weight: 700; font-size: 13px; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
       .wip-action-hint.on { opacity: 1; }
       .wip-enemy-health { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
       .wip-enemy-health__name { font-weight: 800; font-size: 15px; color: var(--ink); text-shadow: 0 1px 4px rgba(0,0,0,0.8); letter-spacing: 0.05em; }

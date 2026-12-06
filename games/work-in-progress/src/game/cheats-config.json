@@ -83,6 +83,48 @@
       "name": "Clear Wanted",
       "desc": "Clear wanted level and despawn cops",
       "action": "wanted_clear"
+    },
+    {
+      "code": "FLY",
+      "name": "Flight",
+      "desc": "Enable flight mode",
+      "action": "super_flight"
+    },
+    {
+      "code": "FLASH",
+      "name": "Fast Like The Flash",
+      "desc": "Super speed mode",
+      "action": "super_sprint"
+    },
+    {
+      "code": "STRONG",
+      "name": "Super Strong",
+      "desc": "Increase melee damage and health",
+      "action": "super_strength"
+    },
+    {
+      "code": "INDIES",
+      "name": "Indestructible",
+      "desc": "Cannot be damaged by collisions",
+      "action": "indestructible"
+    },
+    {
+      "code": " SPAWN_CAR",
+      "name": "Spawn Car",
+      "desc": "Spawn a car nearby",
+      "action": "spawn_car"
+    },
+    {
+      "code": " SPAWN_PERSON",
+      "name": "Spawn Person",
+      "desc": "Spawn a pedestrian nearby",
+      "action": "spawn_person"
+    },
+    {
+      "code": " SPAWN_BIKE",
+      "name": "Spawn Bike",
+      "desc": "Spawn a bicycle nearby",
+      "action": "spawn_bike"
     }
   ]
 }
